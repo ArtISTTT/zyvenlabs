@@ -1,0 +1,163 @@
+/*
+ * Line drawings (src/illustrations). Patent drawing meets datasheet: one line weight, a hairline
+ * for hatching and leaders, no fills except film panels and one amber mark per drawing.
+ * Colors are tokens, so every drawing is blue line on white in the light theme and white line
+ * on blue in the dark one without a second copy.
+ *
+ * All drawings share a 400-unit-wide viewBox. At the sizes they are shown, 1.1 units is about
+ * 1.25 px and 0.8 units about 0.9 px.
+ */
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--ink);
+}
+
+.drawing path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.drawing .hair {
+  stroke-width: 0.8;
+}
+
+.drawing .soft {
+  stroke: var(--graphite);
+}
+
+.drawing .dash {
+  stroke-dasharray: 3 3.5;
+}
+
+.drawing .panel {
+  fill: var(--film);
+}
+
+.drawing .mark {
+  fill: var(--amber);
+  stroke: none;
+}
+
+.drawing text {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: -0.01em;
+  fill: currentColor;
+}
+
+.drawing .quiet {
+  fill: var(--graphite);
+}
+
+.drawing .end {
+  text-anchor: end;
+}
+
+.drawing .num {
+  font-size: 10px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.fig-caption {
+  margin-top: 0.9rem;
+  color: var(--graphite);
+  font-size: var(--step--1);
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.fig-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.1rem;
+  margin-top: 0.9rem;
+  color: var(--graphite);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  line-height: 1.6;
+}
+
+.fig-legend span {
+  white-space: nowrap;
+}
+
+.fig-legend b {
+  margin-right: 0.35em;
+  font-weight: 400;
+  color: var(--ink);
+  font-variant-caps: normal;
+  letter-spacing: 0;
+}
+
+/*
+ * Draw-in. A drawing is complete in the HTML. The script (src/scripts/draw.ts) adds `will-draw`
+ * only to figures that start below the fold, then swaps it for `is-drawing` when they arrive.
+ * No script, or reduced motion: nothing is ever hidden.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .will-draw .drawing path:not(.dash, .mark) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .will-draw .drawing :is(text, .dash, .mark),
+  .will-draw :is(.fig-legend, .fig-caption) {
+    opacity: 0;
+  }
+
+  .will-draw .drawing .panel {
+    fill-opacity: 0;
+  }
+
+  .is-drawing .drawing path:not(.dash, .mark) {
+    stroke-dasharray: 1;
+    animation: draw-stroke 700ms var(--ease-out) both;
+    animation-delay: calc(var(--o, 0) * var(--draw-step, 120ms));
+  }
+
+  .is-drawing .drawing .panel {
+    animation:
+      draw-stroke 700ms var(--ease-out) both,
+      draw-fill 400ms var(--ease-out) both;
+    animation-delay:
+      calc(var(--o, 0) * var(--draw-step, 120ms)),
+      calc(var(--o, 0) * var(--draw-step, 120ms) + 300ms);
+  }
+
+  .is-drawing .drawing :is(text, .dash, .mark) {
+    animation: draw-appear 240ms var(--ease-out) both;
+    animation-delay: calc(var(--o, 0) * var(--draw-step, 120ms) + 60ms * var(--s, 0) + 250ms);
+  }
+
+  .is-drawing :is(.fig-legend, .fig-caption) {
+    animation: draw-appear 240ms var(--ease-out) 900ms both;
+  }
+}
+
+@keyframes draw-stroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes draw-fill {
+  from {
+    fill-opacity: 0;
+  }
+}
+
+@keyframes draw-appear {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,155 @@
+---
+import { howWeWork } from '@content/home';
+
+interface Props {
+  /** Heading level: h2 on the home page, h2 on /about too, but without the section id there. */
+  id?: string;
+}
+
+const { id = 'how-we-work' } = Astro.props;
+---
+
+<section id={id} class="wrap section-gap" aria-labelledby={`${id}-title`}>
+  <div class="grid-page">
+    <h2 id={`${id}-title`} class="t-h2 col-margin">
+      {howWeWork.title}
+    </h2>
+    <ol class="steps col-text mt-10 lg:mt-0">
+      {howWeWork.steps.map((step, index) => (
+        <li>
+          <span class="numeral tnum" aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <p class="t-lead">{step}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  /*
+   * V5. One dimension line runs down the left of the five steps, with a tick at each.
+   * Every step draws its own segment, from its tick down to the next one, so the line stays
+   * continuous however the text wraps.
+   */
+  .steps {
+    --rail: 0.3rem;
+    --pad: 1.4rem;
+    /* A tick sits at the vertical centre of its numeral. */
+    --tick-y: calc(var(--pad) + var(--step-4) / 2);
+    position: relative;
+    padding-left: 1.9rem;
+  }
+
+  .steps li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 1rem;
+    max-width: 46rem;
+    padding-block: var(--pad);
+    border-top: 1px solid var(--rule);
+  }
+
+  .steps li:first-child {
+    --tick-y: calc(var(--step-4) / 2);
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  /* The tick. First and last are longer: they are the ends of the dimension line. */
+  .steps li::before {
+    content: '';
+    position: absolute;
+    top: var(--tick-y);
+    left: calc(var(--rail) - 1.9rem - 4px);
+    width: 9px;
+    height: 1.25px;
+    background: var(--ink);
+  }
+
+  .steps li:first-child::before,
+  .steps li:last-child::before {
+    left: calc(var(--rail) - 1.9rem - 7px);
+    width: 15px;
+  }
+
+  /* The segment from this tick to the next. */
+  .steps li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: var(--tick-y);
+    left: calc(var(--rail) - 1.9rem);
+    width: 1.25px;
+    height: 100%;
+    background: var(--ink);
+    transform-origin: top;
+  }
+
+  /* The first step has no top padding, so its segment is longer by that much. */
+  .steps li:first-child::after {
+    height: calc(100% + var(--pad));
+  }
+
+  .numeral {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--graphite);
+  }
+
+  /*
+   * Where the browser can tie an animation to scroll position, the line draws as each step comes
+   * up the screen, and the tick of the step crossing the middle of the viewport turns amber: it is
+   * the cursor, the same meaning amber has on the timeline. Elsewhere, and with reduced motion,
+   * the line is simply there.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .steps li:not(:last-child)::after {
+        animation: rail-draw linear both;
+        animation-timeline: view();
+        animation-range: entry 40% cover 50%;
+      }
+
+      .steps li::before {
+        animation: tick-now linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 100%;
+      }
+    }
+  }
+
+  @keyframes rail-draw {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes tick-now {
+    0%,
+    42% {
+      background: var(--ink);
+      scale: 1 1;
+    }
+    47%,
+    53% {
+      background: var(--amber);
+      scale: 1.8 2.4;
+    }
+    58%,
+    100% {
+      background: var(--ink);
+      scale: 1 1;
+    }
+  }
+
+  @media (width >= 48rem) {
+    .steps li {
+      grid-template-columns: 7rem minmax(0, 1fr);
+    }
+  }
+</style>

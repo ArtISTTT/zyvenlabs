@@ -1,0 +1,311 @@
+---
+import Base from './Base.astro';
+import Figure from '@/illustrations/Figure.astro';
+import { formatDate } from '@/lib/dates';
+import { rich } from '@/lib/rich';
+import { article } from '@/lib/seo';
+import type { Longform } from '@content/types';
+
+interface Props {
+  page: Longform;
+}
+
+const { page } = Astro.props;
+const toc = [
+  ...page.sections.map((s) => ({ id: s.id, text: s.heading })),
+  { id: 'questions', text: 'What we ask companies' },
+  { id: 'sources', text: 'Sources' },
+];
+---
+
+<Base meta={page.meta} jsonLd={[article(page.meta, page.h1, page.published)]}>
+  <article class="wrap longform">
+    <header class="grid-page head">
+      <h1 class="title">{page.h1}</h1>
+      <p class="t-small dates col-text text-graphite">
+        Published <time datetime={page.published}>{formatDate(page.published, 'long')}</time>
+        {page.meta.lastModified !== page.published && (
+          <>
+            , updated{' '}
+            <time datetime={page.meta.lastModified}>
+              {formatDate(page.meta.lastModified, 'long')}
+            </time>
+          </>
+        )}
+        . A first draft, not legal advice.
+      </p>
+    </header>
+
+    <div class="grid-page">
+      <nav class="toc col-margin" aria-label="On this page">
+        <h2 class="t-small text-graphite">On this page</h2>
+        <ol>
+          {toc.map((item) => (
+            <li>
+              <a href={`#${item.id}`} set:html={rich(item.text)} />
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div class="prose col-text">
+        <p class="lead" set:html={rich(page.lead)} />
+
+        {page.sections.map((section) => (
+          <section aria-labelledby={section.id}>
+            <h2 id={section.id} set:html={rich(section.heading)} />
+            {section.blocks.map((block) => {
+              if (block.type === 'p') return <p set:html={rich(block.text)} />;
+              if (block.type === 'h3') return <h3 set:html={rich(block.text)} />;
+              if (block.type === 'ul')
+                return (
+                  <ul>
+                    {block.items.map((item) => (
+                      <li set:html={rich(item)} />
+                    ))}
+                  </ul>
+                );
+              if (block.type === 'ol')
+                return (
+                  <ol>
+                    {block.items.map((item) => (
+                      <li set:html={rich(item)} />
+                    ))}
+                  </ol>
+                );
+              if (block.type === 'dl')
+                return (
+                  <dl>
+                    {block.items.map((item) => (
+                      <div>
+                        <dt set:html={rich(item.term)} />
+                        <dd set:html={rich(item.detail)} />
+                      </div>
+                    ))}
+                  </dl>
+                );
+              if (block.type === 'figure')
+                return (
+                  <Figure
+                    name={block.name}
+                    id={`${section.id}-${block.name}`}
+                    caption={block.caption}
+                    class="longform-figure"
+                  />
+                );
+              return (
+                <div class="myth">
+                  <h3 set:html={`“${rich(block.claim)}”`} />
+                  <p set:html={rich(block.answer)} />
+                </div>
+              );
+            })}
+          </section>
+        ))}
+
+        <section aria-labelledby="questions">
+          <h2 id="questions">What we ask companies</h2>
+          <p set:html={rich(page.questions.intro)} />
+          <ol class="questions">
+            {page.questions.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ol>
+          <p set:html={rich(page.questions.outro)} />
+          <ul class="related">
+            {page.related.map((link) => (
+              <li>
+                <a href={link.href}>{link.text}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="sources">
+          <h2 id="sources">Sources</h2>
+          <ul class="sources">
+            {page.sources.map((source) => (
+              <li>
+                <a href={source.url} set:html={rich(source.label)} />
+                <span class="text-graphite">, {source.publisher}</span>
+                {source.verify && <Fragment set:html={`<!-- verify: ${source.verify} -->`} />}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .longform {
+    padding-top: clamp(2.5rem, 7vw, 6rem);
+  }
+
+  .head {
+    margin-bottom: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .title {
+    grid-column: 1 / -1;
+    font-size: var(--step-4);
+    letter-spacing: -0.018em;
+  }
+
+  .dates {
+    margin-top: 1.5rem;
+  }
+
+  @media (width >= 64rem) {
+    .title {
+      grid-column: 1 / span 10;
+    }
+  }
+
+  /* Table of contents: a plain list on small screens, sticky in the margin column on large ones. */
+  .toc {
+    margin-bottom: 2.5rem;
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+
+  .toc ol {
+    display: grid;
+    gap: 0.15rem;
+    margin-top: 0.6rem;
+  }
+
+  .toc a {
+    display: inline-block;
+    padding-block: 0.3rem;
+    text-decoration-color: transparent;
+  }
+
+  .toc a:hover {
+    text-decoration-color: var(--amber);
+    text-decoration-thickness: max(1.5px, 0.08em);
+  }
+
+  @media (width >= 64rem) {
+    .toc {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      align-self: start;
+      max-width: 16rem;
+      margin-bottom: 0;
+    }
+  }
+
+  .prose {
+    max-width: var(--measure-long);
+    line-height: 1.65;
+  }
+
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol),
+  .prose :global(dl) {
+    margin-top: 1.15em;
+  }
+
+  .prose :global(h2) {
+    margin-top: 2.6em;
+    font-size: var(--step-2);
+    line-height: 1.15;
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+
+  .prose :global(h3) {
+    margin-top: 1.9em;
+    font-size: var(--step-1);
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.4em;
+  }
+
+  .prose :global(ul) {
+    list-style: disc;
+  }
+
+  .prose :global(ol) {
+    list-style: decimal;
+  }
+
+  .prose :global(li + li) {
+    margin-top: 0.5em;
+  }
+
+  .prose :global(li::marker) {
+    color: var(--graphite);
+  }
+
+  .prose :global(dl) {
+    display: grid;
+    gap: 0.9em;
+  }
+
+  .prose :global(dt) {
+  }
+
+  .prose :global(em) {
+    font-style: italic;
+  }
+
+  /* Drop cap in the display serif. `initial-letter` where it exists, a float elsewhere. */
+  .lead::first-letter {
+    float: left;
+    margin: 0.06em 0.1em 0 0;
+    font-family: var(--font-display);
+    font-size: 3.55em;
+    line-height: 0.82;
+  }
+
+  @supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
+    .lead::first-letter {
+      float: none;
+      margin: 0 0.12em 0 0;
+      font-size: inherit;
+      line-height: inherit;
+      -webkit-initial-letter: 3;
+      initial-letter: 3;
+    }
+  }
+
+  .prose :global(.longform-figure) {
+    max-width: 34rem;
+    margin-block: 2.75em 2.25em;
+  }
+
+  .myth :global(h3) {
+    font-style: italic;
+  }
+
+  .myth :global(p) {
+    margin-top: 0.5em;
+  }
+
+  .questions {
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .questions :global(li + li) {
+    margin-top: 0.8em;
+  }
+
+  .prose .related,
+  .prose .sources {
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .sources {
+    font-size: var(--step--1);
+    line-height: 1.5;
+  }
+</style>

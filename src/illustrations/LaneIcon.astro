@@ -1,0 +1,34 @@
+---
+/* V4. Lane markers for the timeline: 24 x 24, one line weight, no fill. */
+interface Props {
+  icon: 'chip' | 'sheet';
+}
+
+const { icon } = Astro.props;
+const pins = [9, 12, 15];
+const chip =
+  'M7.5 7.5h9v9h-9z' + pins.map((p) => `M${p} 4.5v3M${p} 16.5v3M4.5 ${p}h3M16.5 ${p}h3`).join('');
+const sheet = 'M6.5 3.5h7.5l4 4v13h-11.5zM14 3.5v4h4M9.5 12h6M9.5 15h6M9.5 18h3.5';
+---
+
+<svg
+  class="lane-icon"
+  viewBox="0 0 24 24"
+  width="24"
+  height="24"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={icon === 'chip' ? chip : sheet}></path>
+</svg>
+
+<style>
+  .lane-icon {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

@@ -1,0 +1,198 @@
+---
+import EmailCopy from './EmailCopy.astro';
+import StatusStrip from './StatusStrip.astro';
+import { daysBetween, formatDate, todayInBrussels } from '@/lib/dates';
+import { hero } from '@content/home';
+
+// The day count to full CRA application: computed here, corrected in the browser once a day.
+const { countdown } = hero;
+const daysLeft = Math.max(0, daysBetween(todayInBrussels(), countdown.date));
+---
+
+<section class="hero wrap" aria-labelledby="hero-title">
+  <div class="grid-page">
+    <p class="t-eyebrow rise eyebrow" style="--i:0">
+      {hero.eyebrow}
+    </p>
+
+    {/* Roman states the fact, italic gives our answer. One heading, two voices. */}
+    <h1 id="hero-title" class="t-hero title rise" style="--i:1">
+      <span>{hero.headline.fact}</span>
+      <em>{hero.headline.answer}</em>
+    </h1>
+
+    {/* The one thing on this page a machine reads, made the largest thing on it. */}
+    <p
+      class="dimension rise"
+      style="--i:2"
+      data-countdown={countdown.date}
+      data-passed={daysLeft === 0}
+    >
+      <span class="count" style={`--days:${daysLeft};--digits:${String(daysLeft).length}`}>
+        <span class="sr-only" data-days-text>
+          {daysLeft}
+        </span>
+      </span>
+      <span class="count-label t-data">
+        <span class="tick" aria-hidden="true"></span>
+        <span class="pending">{countdown.label} · </span>
+        <span class="passed">{countdown.passed} </span>
+        <time datetime={countdown.date}>{formatDate(countdown.date)}</time>
+      </span>
+    </p>
+
+    <div class="body">
+      <p class="sub rise" style="--i:3">
+        {hero.sub}
+      </p>
+      <div class="actions rise" style="--i:4">
+        <a href={hero.primary.href} class="btn">
+          {hero.primary.label}
+        </a>
+        <EmailCopy />
+      </div>
+    </div>
+  </div>
+
+  <div class="strip rise" style="--i:6">
+    <StatusStrip />
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - var(--header-h));
+    padding-top: clamp(2.5rem, 9svh, 7rem);
+    padding-bottom: 1.5rem;
+    background: var(--paper);
+  }
+
+  .eyebrow,
+  .title,
+  .dimension,
+  .body {
+    grid-column: 1 / -1;
+  }
+
+  .title {
+    margin-top: clamp(1.25rem, 3svh, 2rem);
+    text-wrap: balance;
+  }
+
+  .title em {
+    display: block;
+  }
+
+  /* On small screens the number follows the headline directly, so it is on the first screen. */
+  .dimension {
+    display: grid;
+    justify-items: start;
+    gap: 0.35rem;
+    margin-top: 1.75rem;
+  }
+
+  .count {
+    display: block;
+    /* Reserved width: the digits are tabular, so counting up never moves anything. */
+    min-width: calc(var(--digits) * 1ch);
+    font-family: var(--font-mono);
+    font-size: clamp(5rem, 1.857rem + 15.714vw, 16rem);
+    line-height: 0.82;
+    letter-spacing: -0.04em;
+    color: var(--graphite);
+    counter-reset: days var(--days);
+  }
+
+  /* The visible digits come from a counter so CSS alone can run the odometer. The real number is
+     in the HTML next to it, for screen readers and for anything that ignores CSS. */
+  .count::after {
+    content: counter(days);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .count {
+      animation: count-up 900ms var(--ease-out) 240ms both;
+    }
+  }
+
+  @keyframes count-up {
+    from {
+      --days: 0;
+    }
+  }
+
+  .count-label {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.6rem;
+    color: var(--graphite);
+  }
+
+  .count-label time {
+    color: var(--ink);
+  }
+
+  .tick {
+    width: 2px;
+    height: 1.1rem;
+    background: var(--amber);
+  }
+
+  /* After the date, the number has nothing left to count: the sentence takes over. */
+  .passed,
+  .dimension[data-passed='true'] .count,
+  .dimension[data-passed='true'] .pending {
+    display: none;
+  }
+
+  .dimension[data-passed='true'] .passed {
+    display: inline;
+  }
+
+  .body {
+    margin-top: clamp(2rem, 5svh, 3.25rem);
+  }
+
+  .sub {
+    max-width: 60ch;
+    color: var(--graphite);
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .strip {
+    margin-top: auto;
+    padding-top: clamp(2.5rem, 6svh, 4rem);
+  }
+
+  @media (width >= 64rem) {
+    /* The asymmetric moment: text bottom-left, the number bottom-right, overlapping the last line. */
+    .body {
+      grid-column: 1 / span 6;
+      grid-row: 3;
+    }
+
+    .dimension {
+      grid-column: 7 / -1;
+      grid-row: 3;
+      justify-items: end;
+      align-self: end;
+      margin-top: -3.5rem;
+    }
+
+    .count {
+      text-align: right;
+    }
+  }
+</style>

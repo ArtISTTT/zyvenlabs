@@ -1,0 +1,121 @@
+---
+/*
+ * How a structured invoice travels: the four-corner model. Seller and buyer each connect through
+ * their own access point (Peppol, used in Belgium) or platform (France), and the invoice
+ * passes between those two. Germany requires no platform, shown as the dashed direct path.
+ */
+import { circlePath, linePath, pathOf, rectPath, type P2 } from '@/lib/draw';
+
+interface Props {
+  id?: string;
+}
+
+const { id = 'fig-corners' } = Astro.props;
+
+interface Stroke {
+  d: string;
+  cls?: string;
+  o: number;
+}
+
+const BOX = { w: 134, h: 46 };
+const LEFT = 16;
+const RIGHT = 400 - 16 - BOX.w;
+const TOP = 34;
+const BOTTOM = 138;
+const strokes: Stroke[] = [];
+
+const arrow = (tip: P2, dir: 'down' | 'up' | 'right'): P2[] => {
+  const [x, y] = tip;
+  if (dir === 'down')
+    return [
+      [x - 3.5, y - 7],
+      [x, y],
+      [x + 3.5, y - 7],
+    ];
+  if (dir === 'up')
+    return [
+      [x - 3.5, y + 7],
+      [x, y],
+      [x + 3.5, y + 7],
+    ];
+  return [
+    [x - 7, y - 3.5],
+    [x, y],
+    [x - 7, y + 3.5],
+  ];
+};
+
+// Four corners.
+strokes.push({ d: rectPath(LEFT, TOP, BOX.w, BOX.h), o: 0 });
+strokes.push({ d: rectPath(LEFT, BOTTOM, BOX.w, BOX.h), o: 1 });
+strokes.push({ d: rectPath(RIGHT, BOTTOM, BOX.w, BOX.h), o: 3 });
+strokes.push({ d: rectPath(RIGHT, TOP, BOX.w, BOX.h), o: 4 });
+
+// The path of the invoice: down, across, up.
+const lx = LEFT + BOX.w / 2;
+const rx = RIGHT + BOX.w / 2;
+const midY = BOTTOM + BOX.h / 2;
+strokes.push({ d: linePath([lx, TOP + BOX.h], [lx, BOTTOM - 1]), o: 1 });
+strokes.push({ d: pathOf(arrow([lx, BOTTOM - 1], 'down')), o: 1 });
+strokes.push({ d: linePath([LEFT + BOX.w, midY], [RIGHT - 1, midY]), o: 2 });
+strokes.push({ d: pathOf(arrow([RIGHT - 1, midY], 'right')), o: 2 });
+strokes.push({ d: linePath([rx, BOTTOM], [rx, TOP + BOX.h + 1]), o: 4 });
+strokes.push({ d: pathOf(arrow([rx, TOP + BOX.h + 1], 'up')), o: 4 });
+
+// Germany: no platform in between.
+const directY = TOP + BOX.h / 2;
+const direct = linePath([LEFT + BOX.w, directY], [RIGHT, directY]);
+---
+
+<svg
+  class="drawing"
+  viewBox="0 0 400 214"
+  role="img"
+  aria-labelledby={`${id}-t ${id}-d`}
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <title id={`${id}-t`}>How a structured invoice travels</title>
+  <desc id={`${id}-d`}>
+    Four boxes. The seller hands the invoice to its access point or platform, which passes the
+    structured invoice to the buyer's access point or platform, which delivers it to the buyer. A
+    dashed line runs directly from seller to buyer: Germany requires no platform.
+  </desc>
+  {strokes.map((s) => (
+    <path d={s.d} pathLength="1" style={`--o:${s.o}`} />
+  ))}
+  <path d={direct} class="hair soft dash" style="--o:5" />
+  <path d={circlePath(200, midY, 3.6)} class="mark" style="--o:2" />
+
+  <text x={lx} y={TOP + 27} text-anchor="middle" style="--o:0">
+    Seller
+  </text>
+  <text x={rx} y={TOP + 27} text-anchor="middle" style="--o:4">
+    Buyer
+  </text>
+  <text x={lx} y={BOTTOM + 20} text-anchor="middle" style="--o:1">
+    access point
+  </text>
+  <text x={lx} y={BOTTOM + 34} text-anchor="middle" class="quiet" style="--o:1">
+    or platform
+  </text>
+  <text x={rx} y={BOTTOM + 20} text-anchor="middle" style="--o:3">
+    access point
+  </text>
+  <text x={rx} y={BOTTOM + 34} text-anchor="middle" class="quiet" style="--o:3">
+    or platform
+  </text>
+
+  <text x="200" y={midY - 10} text-anchor="middle" style="--o:2">
+    structured
+  </text>
+  <text x="200" y={midY + 20} text-anchor="middle" style="--o:2">
+    invoice
+  </text>
+  <text x="200" y={directY - 8} text-anchor="middle" class="quiet" style="--o:5">
+    DE: direct
+  </text>
+  <text x="200" y="208" text-anchor="middle" class="quiet" style="--o:5">
+    France: platforms also report to the tax authority
+  </text>
+</svg>

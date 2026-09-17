@@ -1,0 +1,8 @@
+# Cloudflare Pages redirects. Paths only.
+#
+# The www-to-apex redirect is NOT here, because it cannot be: Pages ignores domain-level rules in
+# this file (see "Advanced redirects" in the Pages docs). Set it up once in the Cloudflare dashboard
+# with Bulk Redirects. The steps are in README.md, "Redirect www to the apex domain".
+
+/index.html   /   301
+/home         /   301

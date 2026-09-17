@@ -1,0 +1,46 @@
+---
+import { footer } from '@content/site';
+---
+
+<footer class="section-gap border-t border-rule">
+  <div class="wrap t-small grid gap-8 py-10 text-graphite lg:grid-cols-[1fr_auto_1fr] lg:items-baseline">
+    <p>{footer.left}</p>
+
+    <nav id="footer-nav" aria-label="Footer">
+      <ul class="flex flex-wrap gap-x-5 gap-y-1">
+        {footer.links.map((link) => (
+          <li>
+            <a href={link.href} class="footer-link">
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <p class="js-only lg:text-right">
+      <button type="button" class="footer-link theme-text" data-theme-toggle="text">
+        Switch theme
+      </button>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer-link {
+    display: inline-block;
+    padding-block: 0.35rem;
+    color: var(--ink);
+  }
+
+  .theme-text {
+    text-decoration-line: underline;
+    text-decoration-color: var(--amber);
+    text-decoration-thickness: max(1.5px, 0.08em);
+    text-underline-offset: 0.24em;
+  }
+
+  .theme-text:hover {
+    text-decoration-thickness: max(3px, 0.16em);
+  }
+</style>

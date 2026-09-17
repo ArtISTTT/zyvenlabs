@@ -1,0 +1,22 @@
+# build output
+out/
+.astro/
+.lighthouseci/
+
+# dependencies
+node_modules/
+
+# font build cache (scripts/build-fonts.py)
+.font-cache/
+.venv-fonts/
+
+# logs
+npm-debug.log*
+
+# environment variables
+.env
+.env.production
+
+# OS and editor files
+.DS_Store
+.idea/

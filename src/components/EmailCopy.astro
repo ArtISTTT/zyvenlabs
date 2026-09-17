@@ -1,0 +1,59 @@
+---
+import { contact } from '@content/home';
+import { site } from '@content/site';
+
+interface Props {
+  size?: 'inline' | 'large';
+}
+
+const { size = 'inline' } = Astro.props;
+---
+
+<span class:list={['email-copy', size]}>
+  <a href={`mailto:${site.email}`} class="email">
+    {site.email}
+  </a>
+  <button
+    type="button"
+    class="btn btn-quiet js-only copy"
+    data-copy={site.email}
+    data-copy-done={contact.copy.done}
+    aria-label={contact.copy.label}
+  >
+    <span data-copy-label>{contact.copy.idle}</span>
+  </button>
+  <span class="sr-only" role="status" data-copy-status></span>
+</span>
+
+<style>
+  .email-copy {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 0.9rem;
+  }
+
+  .email {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    letter-spacing: -0.01em;
+    padding-block: 0.5rem;
+  }
+
+  .large .email {
+    font-size: clamp(1.125rem, 0.6rem + 2.6vw, 2.25rem);
+    letter-spacing: -0.02em;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  .large .email:hover {
+    text-decoration-thickness: 4px;
+  }
+
+  /* Fixed width so "Copy" becoming "Copied" does not move anything. */
+  .copy {
+    justify-content: center;
+    min-width: 4.75rem;
+  }
+</style>

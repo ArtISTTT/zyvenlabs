@@ -1,0 +1,218 @@
+---
+import ScopeFigures from '@/illustrations/ScopeFigures.astro';
+import { rich } from '@/lib/rich';
+import { results, scope, type ScopeKey } from '@content/scope';
+
+const keys = Object.keys(results) as ScopeKey[];
+
+// One CSS rule per outcome: the result whose three answers are all checked is shown.
+// No JavaScript is involved in choosing it.
+const selector = (key: ScopeKey) =>
+  [...key].map((bit, q) => `:has(#scope-q${q + 1}-${bit === '1' ? 'yes' : 'no'}:checked)`).join('');
+const yes = (q: number) => `.scope:has(#scope-q${q}-yes:checked)`;
+const no = (q: number) => `:has(#scope-q${q}-no:checked)`;
+const css =
+  keys.map((key) => `.scope${selector(key)} [data-scope-result="${key}"]{display:block}`).join('') +
+  // The drawings follow the first two answers: product rules, invoicing rules, or neither.
+  `${yes(1)} [data-scope-fig="cra"],${yes(2)} [data-scope-fig="invoicing"],` +
+  `.scope${no(1)}${no(2)} [data-scope-fig="none"]{display:block}`;
+---
+
+<section id="in-scope" class="wrap section-gap" aria-labelledby="scope-title">
+  <div class="grid-page">
+    <div class="col-margin">
+      <h2 id="scope-title" class="t-h2">
+        {scope.title}
+      </h2>
+      <p class="t-small mt-4 max-w-[28ch] text-graphite">{scope.note}</p>
+    </div>
+
+    <div class="scope col-text mt-10 lg:mt-0" data-scope>
+      {scope.questions.map((question, index) => {
+        const n = index + 1;
+        return (
+          <fieldset>
+            <legend>
+              <span class="tnum q-number" aria-hidden="true">
+                {n}
+              </span>
+              <span>{question}</span>
+            </legend>
+            <div class="answers">
+              <label>
+                <input type="radio" name={`scope-q${n}`} id={`scope-q${n}-yes`} value="1" />
+                <span>Yes</span>
+              </label>
+              <label>
+                <input type="radio" name={`scope-q${n}`} id={`scope-q${n}-no`} value="0" checked />
+                <span>No</span>
+              </label>
+            </div>
+          </fieldset>
+        );
+      })}
+
+      <div class="result">
+        <h3 class="t-small text-graphite">{scope.resultLabel}</h3>
+        {keys.map((key) => (
+          <p class="t-lead outcome" data-scope-result={key} set:html={rich(results[key].text)} />
+        ))}
+        <ScopeFigures />
+        <p class="sr-only" role="status" data-scope-live />
+      </div>
+
+      <details class="logic">
+        <summary>{scope.logicLabel}</summary>
+        <dl>
+          {keys.map((key) => (
+            <div>
+              <dt>{results[key].answers}</dt>
+              <dd set:html={rich(results[key].text)} />
+            </div>
+          ))}
+        </dl>
+      </details>
+    </div>
+  </div>
+</section>
+
+<style set:html={css}></style>
+
+<style>
+  .scope {
+    max-width: 46rem;
+  }
+
+  fieldset {
+    display: grid;
+    gap: 0.9rem 2rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  fieldset:first-of-type {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  legend {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    float: left; /* lets the legend take part in the fieldset grid */
+    width: 100%;
+    padding: 0;
+  }
+
+  .q-number {
+    color: var(--graphite);
+  }
+
+  .answers {
+    display: inline-flex;
+    margin-left: 1.75rem;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    width: max-content;
+  }
+
+  label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  label span {
+    display: grid;
+    place-items: center;
+    min-width: 4rem;
+    min-height: 2.5rem;
+    padding-inline: 1rem;
+    transition:
+      background-color var(--dur-1) var(--ease-out),
+      color var(--dur-1) var(--ease-out);
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  input:checked + span {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  input:focus-visible + span {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .result {
+    margin-top: 0.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--ink);
+    min-height: 17rem;
+  }
+
+  .outcome {
+    display: none;
+    margin-top: 0.5rem;
+  }
+
+  .logic {
+    margin-top: 1.5rem;
+    font-size: var(--step--1);
+    line-height: 1.5;
+  }
+
+  .logic summary {
+    display: inline-block;
+    padding-block: 0.4rem;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: var(--amber);
+    text-decoration-thickness: max(1.5px, 0.08em);
+    text-underline-offset: 0.24em;
+  }
+
+  .logic dl {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 0.75rem;
+    color: var(--graphite);
+  }
+
+  .logic dt {
+    color: var(--ink);
+  }
+
+  /* Browsers without :has() cannot pick an outcome, so they get all eight, labelled. */
+  @supports not selector(:has(*)) {
+    .result,
+    .answers {
+      display: none;
+    }
+    .logic summary {
+      display: none;
+    }
+  }
+
+  @media (width >= 48rem) {
+    /* Number, statement, answer: one row, like a line on a form. */
+    fieldset {
+      grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 0;
+    }
+
+    legend {
+      float: none;
+      display: contents;
+    }
+
+    .answers {
+      margin-left: 2rem;
+    }
+  }
+</style>

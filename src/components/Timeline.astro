@@ -1,0 +1,591 @@
+---
+import { daysBetween, formatDate, todayInBrussels } from '@/lib/dates';
+import { rich } from '@/lib/rich';
+import { isInForce } from '@/lib/status';
+import { isNearToday } from '@/lib/timeline';
+import { lanePoints, monthTicks, position } from '@/lib/timeline';
+import LaneIcon from '@/illustrations/LaneIcon.astro';
+import { timelineIntro } from '@content/home';
+import { events, lanes, range } from '@content/timeline';
+
+const today = todayInBrussels();
+const todayAt = position(today, range);
+
+// Lane geometry in SVG units: every lane is 100 tall, its trace rests at 30 and steps up by 9.
+// The CSS uses the same proportions (--tl-baseline, --tl-step), so dots land on the corners.
+const LANE = 100;
+const BASELINE = 30;
+const STEP = 9;
+const WIDTH = 1000;
+
+const sorted = [...events].sort((a, b) => daysBetween(b.date, a.date));
+const perLane = new Map<string, number>();
+const items = sorted.map((event, index) => {
+  const n = perLane.get(event.lane) ?? 0;
+  perLane.set(event.lane, n + 1);
+  return {
+    ...event,
+    id: `tl-event-${index + 1}`,
+    at: position(event.date, range),
+    laneIndex: lanes.findIndex((lane) => lane.id === event.lane),
+    n,
+    inForce: isInForce(event.date, today),
+    nearToday: isNearToday(event.date, today),
+  };
+});
+
+const paths = lanes.map((lane, laneIndex) => {
+  const at = items.filter((item) => item.lane === lane.id).map((item) => item.at);
+  const points = lanePoints(at, {
+    width: WIDTH,
+    baseline: laneIndex * LANE + BASELINE,
+    step: STEP,
+  });
+  return 'M' + points.map(([x, y]) => `${x.toFixed(2)} ${y}`).join('L');
+});
+
+const ticks = monthTicks(range);
+const tickHeight = { year: 16, quarter: 10, month: 5 } as const;
+
+// One dimension line, as on a datasheet: from today to the next countdown target.
+const target = items.find((item) => item.lane === 'cra' && !item.inForce);
+const daysLeft = target ? daysBetween(today, target.date) : 0;
+---
+
+<section
+  id="timeline"
+  class="tl section-gap"
+  aria-labelledby="tl-title"
+  data-timeline
+  data-start={range.start}
+  data-end={range.end}
+  style={`--months:${ticks.length}`}
+>
+  <div class="tl-sticky">
+    <div class="wrap tl-head">
+      <h2 id="tl-title" class="t-h3">
+        {timelineIntro.title}
+      </h2>
+      <p class="t-small text-graphite" set:html={rich(timelineIntro.hint)} />
+    </div>
+
+    <div class="tl-frame">
+      <div
+        class="tl-viewport"
+        data-tl-viewport
+        tabindex="0"
+        role="group"
+        aria-label={`${timelineIntro.title}, ${timelineIntro.range}`}
+      >
+        <div class="tl-track" data-tl-track>
+          <div class="tl-plot" data-tl-plot style={`--today:${todayAt.toFixed(5)}`}>
+            <div class="tl-scale" aria-hidden="true">
+              {ticks
+                .filter((tick) => tick.label)
+                .map((tick) => (
+                  <span class="tl-year" style={`--at:${tick.at.toFixed(5)}`}>
+                    {tick.label}
+                  </span>
+                ))}
+              <svg viewBox={`0 0 ${WIDTH} 16`} preserveAspectRatio="none" focusable="false">
+                {ticks.map((tick) => (
+                  <line
+                    x1={(tick.at * WIDTH).toFixed(2)}
+                    x2={(tick.at * WIDTH).toFixed(2)}
+                    y1={16 - tickHeight[tick.kind]}
+                    y2="16"
+                  />
+                ))}
+                <line x1="0" x2={WIDTH} y1="16" y2="16" />
+              </svg>
+            </div>
+
+            <div class="tl-traces" aria-hidden="true">
+              <svg
+                class="tl-scheduled"
+                viewBox={`0 0 ${WIDTH} ${lanes.length * LANE}`}
+                preserveAspectRatio="none"
+                focusable="false"
+              >
+                {paths.map((d) => (
+                  <path d={d} />
+                ))}
+              </svg>
+              <svg
+                class="tl-in-force"
+                viewBox={`0 0 ${WIDTH} ${lanes.length * LANE}`}
+                preserveAspectRatio="none"
+                focusable="false"
+              >
+                {paths.map((d) => (
+                  <path d={d} />
+                ))}
+              </svg>
+            </div>
+
+            <div class="tl-today" aria-hidden="true">
+              <span class="tl-today-label">
+                Today{' '}
+                <time class="mono" datetime={today} data-tl-today>
+                  {formatDate(today)}
+                </time>
+              </span>
+            </div>
+
+            {target && (
+              <div
+                class="tl-dim"
+                aria-hidden="true"
+                data-tl-dim
+                data-target={target.date}
+                style={`--to:${target.at.toFixed(5)}`}
+                hidden={daysLeft <= 0}
+              >
+                <span class="mono" data-tl-days>
+                  {daysLeft} {daysLeft === 1 ? 'day' : 'days'}
+                </span>
+              </div>
+            )}
+
+            <ol class="tl-events" data-tl-events>
+              {items.map((item) => (
+                <li
+                  class="tl-event"
+                  style={`--at:${item.at.toFixed(5)};--lane:${item.laneIndex};--n:${item.n}`}
+                  data-tl-event
+                  data-date={item.date}
+                  data-in-force={item.inForce}
+                  data-near-today={item.nearToday}
+                  data-opens={item.laneIndex >= 2 ? 'up' : 'down'}
+                >
+                  <span class="tl-dot" aria-hidden="true" />
+                  <div class="tl-body">
+                    <button
+                      type="button"
+                      class="tl-trigger"
+                      aria-expanded="false"
+                      aria-controls={item.id}
+                    >
+                      <time datetime={item.date} class="tl-date">
+                        {formatDate(item.date)}
+                      </time>
+                      {/* The separators are for screen readers: the three parts are read as one name. */}
+                      <span class="sr-only">. </span>
+                      <span class="tl-label">{item.label}</span>
+                      <span class="sr-only" data-tl-state-wrap>
+                        .{' '}
+                        <span data-tl-state>
+                          {item.inForce ? 'In force.' : 'Not yet in force.'}
+                        </span>
+                      </span>
+                    </button>
+                    <div class="tl-card" id={item.id}>
+                      <p>{item.detail}</p>
+                      <a href={item.href}>
+                        Read more<span class="sr-only">: {item.label}</span>
+                      </a>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <ul class="tl-lanes" aria-hidden="true">
+        {lanes.map((lane) => (
+          <li>
+            <LaneIcon icon={lane.icon} />
+            <span class="mono">{lane.code}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tl {
+    --tl-month: 4.75rem;
+    --tl-scale-h: 4.5rem;
+    --tl-gap: 2.75rem; /* room between the scale and the first lane, for the today label and the dimension line */
+    --tl-lane-h: 7rem;
+    --tl-baseline: calc(var(--tl-lane-h) * 0.3);
+    --tl-step: calc(var(--tl-lane-h) * 0.09);
+    --tl-lanes: 4;
+    --tl-label-w: 5.5rem;
+    --tl-edge: max(var(--gutter), calc((100vw - var(--page-max)) / 2));
+    --tl-pad-l: calc(var(--tl-edge) + var(--tl-label-w) + 0.75rem);
+    --tl-pad-r: calc(var(--tl-edge) + 6rem);
+    background: var(--film);
+  }
+
+  /* Without JavaScript every note is open, so lanes need the room. */
+  :global(html:not(.js)) .tl {
+    --tl-lane-h: 17rem;
+  }
+
+  .tl-sticky {
+    padding-block: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .tl-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .tl-frame {
+    position: relative;
+  }
+
+  .tl-viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--tl-pad-l) 2rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--graphite) transparent;
+  }
+
+  .tl-viewport:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .tl-track {
+    position: relative;
+    width: calc(var(--tl-month) * var(--months) + var(--tl-pad-l) + var(--tl-pad-r));
+    height: calc(var(--tl-scale-h) + var(--tl-gap) + var(--tl-lane-h) * var(--tl-lanes));
+    padding-bottom: 0.5rem;
+  }
+
+  .tl-plot {
+    position: absolute;
+    inset: 0 var(--tl-pad-r) 0 var(--tl-pad-l);
+  }
+
+  /* Scale: years in the serif, month ticks underneath. */
+  .tl-scale {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: var(--tl-scale-h);
+  }
+
+  .tl-scale svg {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 1rem;
+    overflow: visible;
+  }
+
+  .tl-scale line,
+  .tl-traces path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .tl-scale line {
+    stroke: var(--graphite);
+  }
+
+  .tl-year {
+    position: absolute;
+    left: calc(var(--at) * 100%);
+    bottom: 1.35rem;
+    padding-left: 0.35rem;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-variant-numeric: lining-nums;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  /* Traces: dotted where an obligation is scheduled, solid where it is in force (left of today). */
+  .tl-traces,
+  .tl-traces svg {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: calc(var(--tl-lane-h) * var(--tl-lanes));
+  }
+
+  .tl-traces {
+    top: calc(var(--tl-scale-h) + var(--tl-gap));
+  }
+
+  .tl-traces svg {
+    top: 0;
+    overflow: visible;
+  }
+
+  .tl-traces path {
+    stroke-width: 1.5;
+  }
+
+  .tl-scheduled path {
+    stroke-dasharray: 1.5 5;
+    stroke-linecap: round;
+  }
+
+  .tl-in-force {
+    background: var(--film);
+    clip-path: inset(-4px calc((1 - var(--today)) * 100%) -4px 0);
+  }
+
+  /*
+   * The one reveal in this section: the solid traces draw in from 2025 up to today, once.
+   * The script adds `will-draw` only if the section starts below the fold, and removes it when the
+   * section scrolls into view. If the script never runs, nothing is ever hidden.
+   */
+  .tl-in-force {
+    transition: clip-path var(--dur-3) var(--ease-out);
+  }
+
+  .tl.will-draw .tl-in-force {
+    clip-path: inset(-4px 100% -4px 0);
+    transition: none;
+  }
+
+  /* Today: the accent, used as a cursor. */
+  .tl-today {
+    position: absolute;
+    top: calc(var(--tl-scale-h) - 1rem);
+    bottom: 0;
+    left: calc(var(--today) * 100%);
+    width: 2px;
+    margin-left: -1px;
+    background: var(--amber);
+  }
+
+  .tl-today-label {
+    position: absolute;
+    top: 1.35rem;
+    left: 0.6rem;
+    white-space: nowrap;
+    font-size: var(--step--1);
+    line-height: 1.2;
+  }
+
+  /* Dimension line from today to the next CRA date, carrying the day count. */
+  .tl-dim {
+    position: absolute;
+    top: calc(var(--tl-scale-h) + var(--tl-gap) - 0.35rem);
+    left: calc(var(--today) * 100%);
+    width: calc((var(--to) - var(--today)) * 100%);
+    height: 0.7rem;
+    border-inline: 1px solid var(--graphite);
+    display: flex;
+    align-items: center;
+    background: linear-gradient(var(--graphite), var(--graphite)) center / 100% 1px no-repeat;
+  }
+
+  .tl-dim[hidden] {
+    display: none;
+  }
+
+  /* The count stays readable for as long as any of the line is on screen: sticky here, scripted in scrub mode. */
+  .tl-dim span {
+    position: sticky;
+    left: calc(var(--tl-pad-l) + 0.75rem);
+    margin-inline: 0.75rem;
+    padding-inline: 0.6rem;
+    background: var(--film);
+    font-size: var(--step--2);
+    white-space: nowrap;
+  }
+
+  /* Events: one chronological list, placed into lanes. */
+  .tl-event {
+    position: absolute;
+    top: calc(var(--tl-scale-h) + var(--tl-gap) + var(--lane) * var(--tl-lane-h));
+    left: calc(var(--at) * 100%);
+    width: 0;
+    scroll-snap-align: start;
+  }
+
+  .tl-event:hover,
+  .tl-event:focus-within,
+  .tl-event[data-open] {
+    z-index: 3;
+  }
+
+  .tl-dot {
+    position: absolute;
+    top: calc(var(--tl-baseline) - var(--tl-step) * (var(--n) + 1));
+    left: 0;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin: -0.35rem 0 0 -0.35rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    background: var(--film);
+    pointer-events: none;
+  }
+
+  .tl-event[data-in-force='true'] .tl-dot {
+    background: var(--ink);
+  }
+
+  .tl-body {
+    position: absolute;
+    top: calc(var(--tl-baseline) + 0.4rem);
+    left: -0.35rem;
+    width: 15rem;
+  }
+
+  /* For a few weeks after an event, today's cursor would cut through its label. Move the label past it. */
+  .tl-event[data-near-today='true'] .tl-body {
+    left: calc((var(--today) - var(--at)) * var(--tl-month) * var(--months) + 0.5rem);
+  }
+
+  .tl-trigger {
+    display: block;
+    width: 100%;
+    padding: 0.2rem 0.35rem 0.3rem;
+    border-radius: 2px;
+    background: var(--film);
+    color: var(--ink);
+    text-align: left;
+  }
+
+  .tl-date {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+  }
+
+  .tl-label {
+    display: block;
+    font-size: var(--step--1);
+    line-height: 1.35;
+    color: var(--graphite);
+    text-wrap: pretty;
+  }
+
+  .tl-trigger:hover .tl-label,
+  .tl-event:focus-within .tl-label,
+  .tl-event[data-open] .tl-label {
+    color: var(--ink);
+  }
+
+  /* The note that opens on hover, focus or tap. Paper on film, like an annotation on a drawing. */
+  .tl-card {
+    width: 18.5rem;
+    margin-top: 0.35rem;
+    padding: 0.8rem 0.95rem 0.9rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--paper);
+    font-size: var(--step--1);
+    line-height: 1.5;
+  }
+
+  .tl-card p {
+    margin-bottom: 0.5rem;
+  }
+
+  .tl-card a {
+    display: inline-block;
+    padding-block: 0.15rem;
+  }
+
+  :global(html.js) .tl-card {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 100%;
+  }
+
+  :global(html.js) .tl-event[data-opens='up'] .tl-card {
+    top: auto;
+    bottom: calc(100% + var(--tl-step) * (var(--n) + 1) + 1.5rem);
+    margin: 0;
+  }
+
+  :global(html.js) .tl-event:focus-within .tl-card,
+  :global(html.js) .tl-event[data-open] .tl-card {
+    display: block;
+    animation: note-in var(--dur-2) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    :global(html.js) .tl-event:hover .tl-card {
+      display: block;
+      animation: note-in var(--dur-2) var(--ease-out);
+    }
+  }
+
+  @keyframes note-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  /* Lane names stay put while the track moves underneath. */
+  .tl-lanes {
+    position: absolute;
+    top: calc(var(--tl-scale-h) + var(--tl-gap));
+    left: 0;
+    width: calc(var(--tl-edge) + var(--tl-label-w));
+    padding-left: var(--tl-edge);
+    background: linear-gradient(to right, var(--film) 78%, transparent);
+    pointer-events: none;
+  }
+
+  .tl-lanes li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    height: var(--tl-lane-h);
+    padding-top: calc(var(--tl-baseline) - 12px);
+    font-size: var(--step--1);
+    line-height: 24px;
+  }
+
+  /*
+   * Scrub mode, switched on by the script for fine pointers on large screens when motion is allowed.
+   * The section becomes 350vh tall and its content sticks for 250vh while vertical scroll moves the track.
+   */
+  .tl.is-scrub {
+    height: 350vh;
+  }
+
+  .tl.is-scrub .tl-sticky {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100vh;
+    padding-block: calc(var(--header-h) + 1rem) 1.5rem;
+    overflow: clip;
+  }
+
+  .tl.is-scrub .tl-viewport {
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .tl.is-scrub .tl-track {
+    will-change: transform;
+  }
+
+  @media (width < 48rem) {
+    .tl {
+      --tl-month: 3.75rem;
+      --tl-label-w: 4.75rem;
+    }
+  }
+</style>

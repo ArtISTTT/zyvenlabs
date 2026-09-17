@@ -1,0 +1,92 @@
+/*
+ * Design tokens. Everything visual on the site resolves to a value in this file.
+ * The rules for using them are in DESIGN.md.
+ *
+ * Color: two themes named after the two ways engineering drawings were reproduced.
+ *   Whiteprint (light): blue line on white paper.
+ *   Blueprint  (dark):  white line on Prussian blue.
+ * Amber is the only accent. It marks links, "in force now" and today. Nothing else.
+ * In the light theme amber is 3.9:1 on paper, so it is never used as a text color.
+ */
+:root {
+  color-scheme: light;
+  --paper: #f2f4f7;
+  --film: #e6eaf0;
+  --ink: #0b2545;
+  --graphite: #475872;
+  --rule: #b9c3d2;
+  --amber: #b26a00;
+  --drafting-grid: none; /* the whiteprint paper stays plain */
+  --grid-minor: color-mix(in srgb, var(--ink) 3%, transparent);
+  --grid-major: color-mix(in srgb, var(--ink) 6%, transparent);
+
+  /* Type. Literata is for people, Martian Mono is for machines (dates, counts, hashes, addresses). */
+  --font-serif: 'Literata', 'Literata Fallback', Georgia, 'Times New Roman', serif;
+  --font-display: 'Literata', 'Literata Display Fallback', Georgia, 'Times New Roman', serif;
+  --font-mono: 'Martian Mono', 'Martian Mono Fallback', ui-monospace, 'Courier New', monospace;
+
+  /* Fluid type scale, 320px to 1440px viewport. Ratio 1.2 on small screens, 1.333 on large. */
+  --step--2: clamp(0.75rem, 0.7411rem + 0.0446vw, 0.7813rem); /* 12 to 12.5px */
+  --step--1: clamp(0.875rem, 0.8661rem + 0.0446vw, 0.9063rem); /* 14 to 14.5px */
+  --step-0: clamp(1.0625rem, 1.0446rem + 0.0893vw, 1.125rem); /* 17 to 18px */
+  --step-1: clamp(1.275rem, 1.2107rem + 0.3214vw, 1.5rem); /* 20.4 to 24px */
+  --step-2: clamp(1.5313rem, 1.3973rem + 0.6696vw, 2rem); /* 24.5 to 32px */
+  --step-3: clamp(1.8375rem, 1.6018rem + 1.1786vw, 2.6625rem); /* 29.4 to 42.6px */
+  --step-4: clamp(2.2062rem, 1.8223rem + 1.9196vw, 3.55rem); /* 35.3 to 56.8px */
+  --step-hero: clamp(2.25rem, 1.1786rem + 5.3571vw, 6rem); /* 36 to 96px */
+
+  --leading-tight: 1.08;
+  --leading-snug: 1.3;
+  --leading-body: 1.6;
+  /* `ch` is the width of a zero, which in Literata is wider than the average letter: 62ch sets about 66 characters. */
+  --measure: 62ch;
+  --measure-long: 64ch; /* about 68 characters */
+
+  /* Space. Component spacing uses Tailwind's 4px grid (p-4 = 16px). These are the layout-level values. */
+  --gutter: clamp(1rem, 0.4286rem + 2.8571vw, 3rem); /* page side padding, 16 to 48px */
+  --column-gap: clamp(1rem, 0.7143rem + 1.4286vw, 2rem);
+  --section-gap: clamp(5rem, 3.2857rem + 8.5714vw, 11rem); /* 80 to 176px between sections */
+  --page-max: 75rem; /* 1200px */
+  --header-h: 4rem;
+
+  /* Motion: three durations, two easings. Nothing bounces. */
+  --dur-1: 120ms; /* micro: hover, press */
+  --dur-2: 240ms; /* interface: overlay, header, cards */
+  --dur-3: 600ms; /* reveal: hero load, timeline draw */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --paper: #0d2748;
+    --film: #12305a;
+    --ink: #eaf0f8;
+    --graphite: #a3b5cf;
+    --rule: #36527a;
+    --amber: #ffbf47;
+    /* V7. The drafting grid behind the content: 8 px minor, 64 px major. Blueprint theme only. */
+    --drafting-grid:
+      linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #0d2748;
+  --film: #12305a;
+  --ink: #eaf0f8;
+  --graphite: #a3b5cf;
+  --rule: #36527a;
+  --amber: #ffbf47;
+  /* V7. The drafting grid behind the content: 8 px minor, 64 px major. Blueprint theme only. */
+  --drafting-grid:
+    linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+}

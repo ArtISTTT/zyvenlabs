@@ -1,0 +1,25 @@
+---
+import Base from '@/layouts/Base.astro';
+import { meta, notFound } from '@content/not-found';
+---
+
+<Base meta={meta} noindex ogSlug="home">
+  <section class="wrap not-found" aria-labelledby="nf-title">
+    <h1 id="nf-title" class="t-hero">
+      {notFound.h1}
+    </h1>
+    <p class="t-lead mt-8">
+      {notFound.body} <a href={notFound.link.href}>{notFound.link.text}</a>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .not-found {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 60svh;
+    padding-block: clamp(4rem, 12vw, 9rem);
+  }
+</style>

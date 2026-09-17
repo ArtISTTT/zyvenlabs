@@ -1,0 +1,186 @@
+---
+/*
+ * V3. The same invoice twice: as the sheet a person reads, and as the EN 16931 structure a
+ * machine reads. Leader lines carry each field across. Business term (BT) and business group (BG)
+ * codes are the real ones from EN 16931; the sheet itself is a wireframe and marked as an example.
+ */
+import { circlePath, linePath, pathOf, type P2 } from '@/lib/draw';
+
+interface Props {
+  id?: string;
+}
+
+const { id = 'fig-invoice' } = Astro.props;
+
+interface Stroke {
+  d: string;
+  cls?: string;
+  o: number;
+}
+
+const strokes: Stroke[] = [];
+const bar = (x1: number, x2: number, y: number, o = 1) =>
+  strokes.push({ d: linePath([x1, y], [x2, y]), cls: 'hair soft', o });
+
+/* The sheet. */
+const S = { x: 8, y: 8, w: 150, h: 250, fold: 14 };
+strokes.push({
+  d: pathOf(
+    [
+      [S.x, S.y],
+      [S.x + S.w - S.fold, S.y],
+      [S.x + S.w, S.y + S.fold],
+      [S.x + S.w, S.y + S.h],
+      [S.x, S.y + S.h],
+    ],
+    true,
+  ),
+  o: 0,
+});
+strokes.push({
+  d: pathOf([
+    [S.x + S.w - S.fold, S.y],
+    [S.x + S.w - S.fold, S.y + S.fold],
+    [S.x + S.w, S.y + S.fold],
+  ]),
+  cls: 'hair',
+  o: 0,
+});
+
+/* Its fields, as bars. Each anchor is where a leader line leaves the sheet's content. */
+bar(104, 138, 62);
+bar(104, 138, 76);
+bar(20, 92, 108);
+bar(20, 72, 117);
+bar(20, 92, 148);
+bar(20, 78, 157);
+strokes.push({ d: linePath([20, 176], [146, 176]), cls: 'hair', o: 1 });
+for (const y of [188, 200, 212]) {
+  bar(20, 86, y);
+  bar(98, 108, y);
+  bar(122, 146, y);
+}
+strokes.push({ d: linePath([98, 223], [146, 223]), cls: 'hair', o: 1 });
+bar(122, 146, 238);
+
+/* The structure. depth 1 hangs off the trunk, depth 2 off its group. */
+const TRUNK = 228;
+const ROW = 23;
+const rows: { code: string; name: string; depth: 1 | 2; from?: P2 }[] = [
+  { code: 'BT-1', name: 'Invoice number', depth: 1, from: [140, 62] },
+  { code: 'BT-2', name: 'Issue date', depth: 1, from: [140, 76] },
+  { code: 'BG-4', name: 'Seller', depth: 1, from: [94, 108] },
+  { code: 'BT-27', name: 'Seller name', depth: 2 },
+  { code: 'BG-7', name: 'Buyer', depth: 1, from: [94, 148] },
+  { code: 'BT-44', name: 'Buyer name', depth: 2 },
+  { code: 'BG-25', name: 'Invoice line ×3', depth: 1, from: [148, 200] },
+  { code: 'BG-22', name: 'Document totals', depth: 1, from: [148, 238] },
+  { code: 'BT-112', name: 'Total with VAT', depth: 2 },
+];
+const rootY = 24;
+const yOf = (i: number) => rootY + (i + 1) * ROW;
+const lastDepth1 = rows.map((r) => r.depth).lastIndexOf(1);
+strokes.push({ d: linePath([TRUNK, rootY + 6], [TRUNK, yOf(lastDepth1)]), o: 2 });
+rows.forEach((row, i) => {
+  const y = yOf(i);
+  if (row.depth === 1) {
+    strokes.push({ d: linePath([TRUNK, y], [TRUNK + 8, y]), o: 2 });
+  } else {
+    strokes.push({
+      d: pathOf([
+        [TRUNK + 20, yOf(i - 1) + 7],
+        [TRUNK + 20, y],
+        [TRUNK + 28, y],
+      ]),
+      cls: 'hair',
+      o: 2,
+    });
+  }
+});
+
+/* Leaders, in reading order, so the eye follows the document turning into data. */
+const leaders = rows
+  .flatMap((row, i) => (row.from ? [{ from: row.from, y: yOf(i) }] : []))
+  .map(({ from: [ax, ay], y }, n) => ({
+    o: 3 + n,
+    d: `M${ax} ${ay}C${ax + 46} ${ay} ${TRUNK - 48} ${y} ${TRUNK - 4} ${y}`,
+    start: circlePath(ax, ay, 1.8),
+  }));
+---
+
+<svg
+  class="drawing"
+  viewBox="0 0 400 266"
+  role="img"
+  aria-labelledby={`${id}-t ${id}-d`}
+  xmlns="http://www.w3.org/2000/svg"
+  style="--draw-step:80ms"
+>
+  <title id={`${id}-t`}>An invoice as a document and as structured data</title>
+  <desc id={`${id}-d`}>
+    On the left, a wireframe of an invoice sheet. On the right, the same invoice as a tree of EN
+    16931 terms: BT-1 invoice number, BT-2 issue date, BG-4 seller with BT-27 seller name, BG-7
+    buyer with BT-44 buyer name, BG-25 invoice line, and BG-22 document totals with BT-112 total
+    with VAT. Lines connect each field on the sheet to its term. The root of the tree is marked
+    XRechnung or Factur-X.
+  </desc>
+  {strokes.map((s) => (
+    <path
+      d={s.d}
+      class={s.cls}
+      pathLength={s.cls?.includes('dash') ? undefined : '1'}
+      style={`--o:${s.o}`}
+    />
+  ))}
+  {leaders.map((l) => (
+    <>
+      <path d={l.start} class="hair" pathLength="1" style={`--o:${l.o}`} />
+      <path d={l.d} class="hair" pathLength="1" style={`--o:${l.o}`} />
+    </>
+  ))}
+
+  <text x="20" y="32" style="--o:0">
+    Invoice
+  </text>
+  <text x="20" y="45" class="quiet" style="--o:0">
+    example
+  </text>
+  <text x="101" y="65.5" class="quiet end" style="--o:1">
+    No.
+  </text>
+  <text x="101" y="79.5" class="quiet end" style="--o:1">
+    Date
+  </text>
+  <text x="20" y="98" class="quiet" style="--o:1">
+    Seller
+  </text>
+  <text x="20" y="138" class="quiet" style="--o:1">
+    Buyer
+  </text>
+  <text x="119" y="241.5" class="quiet end" style="--o:1">
+    Total
+  </text>
+
+  <path d={circlePath(TRUNK, rootY, 3.6)} class="mark" style="--o:2" />
+  <text x={TRUNK + 10} y={rootY + 4} style="--o:2">
+    XRechnung / Factur-X
+  </text>
+  {rows.map((row, i) => {
+    const x = TRUNK + (row.depth === 1 ? 12 : 32);
+    const leader = leaders.find(
+      (l) => l.o - 3 === rows.slice(0, i + 1).filter((r) => r.from).length - 1,
+    );
+    const o = row.from ? (leader?.o ?? 3) : 3 + rows.slice(0, i).filter((r) => r.from).length - 1;
+    return (
+      <text x={x} y={yOf(i) + 4} style={`--o:${o};--s:1`}>
+        {row.code}
+        <tspan class="quiet" dx="5">
+          {row.name}
+        </tspan>
+      </text>
+    );
+  })}
+  <text x={TRUNK + 12} y="258" class="quiet" style="--o:9">
+    codes: EN 16931
+  </text>
+</svg>

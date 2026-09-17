@@ -1,0 +1,25 @@
+---
+import Base from '@/layouts/Base.astro';
+import AboutShort from '@/components/AboutShort.astro';
+import Contact from '@/components/Contact.astro';
+import FocusAreas from '@/components/FocusAreas.astro';
+import Hero from '@/components/Hero.astro';
+import HowWeWork from '@/components/HowWeWork.astro';
+import ScopeCheck from '@/components/ScopeCheck.astro';
+import Timeline from '@/components/Timeline.astro';
+import { meta } from '@content/home';
+---
+
+<Base meta={meta} preload={['italic', 'mono']}>
+  <Hero />
+  <Timeline />
+  <FocusAreas />
+  <HowWeWork />
+  <ScopeCheck />
+  <AboutShort />
+  <Contact />
+</Base>
+
+<script>
+  import '@/scripts/home';
+</script>

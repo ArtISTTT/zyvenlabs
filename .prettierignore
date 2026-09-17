@@ -1,0 +1,10 @@
+out
+.astro
+.lighthouseci
+node_modules
+package-lock.json
+src/styles/font-fallbacks.css
+src/assets
+PROMPT.md
+PROMPT-*.md
+.claude

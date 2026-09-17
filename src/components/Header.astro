@@ -1,0 +1,208 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import { nav, site } from '@content/site';
+
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+const isCurrent = (href: string) => path === href;
+---
+
+<div class="scroll-sentinel" data-scroll-sentinel aria-hidden="true"></div>
+
+<header class="site-header" data-header>
+  <div class="wrap flex h-(--header-h) items-center justify-between gap-4">
+    <a href="/" class="wordmark" aria-current={path === '/' ? 'page' : undefined}>
+      {site.name}
+    </a>
+
+    <div class="flex items-center gap-1 md:gap-6">
+      <nav aria-label="Primary" class="primary-nav">
+        <ul class="flex items-center gap-7">
+          {nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="nav-link"
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <ThemeToggle />
+
+      <button
+        type="button"
+        class="menu-button menu-toggle js-only"
+        data-menu-open
+        aria-haspopup="dialog"
+        aria-controls="site-menu"
+      >
+        Menu
+      </button>
+      {/* Without JavaScript the overlay cannot open, so the same word jumps to the footer links. */}
+      <a href="#footer-nav" class="menu-button menu-toggle no-js-only">
+        Menu
+      </a>
+    </div>
+  </div>
+</header>
+
+<dialog id="site-menu" class="menu" aria-label="Menu" data-menu>
+  <div class="wrap flex h-full flex-col">
+    <div class="flex h-(--header-h) shrink-0 items-center justify-between">
+      <span class="wordmark" aria-hidden="true">
+        {site.name}
+      </span>
+      <button type="button" class="menu-button" data-menu-close>
+        Close
+      </button>
+    </div>
+    <nav aria-label="Menu" class="flex grow flex-col justify-center pb-16">
+      <ul class="flex flex-col gap-2">
+        {[{ label: 'Home', href: '/' }, ...nav].map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class="menu-link"
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <p class="pb-8">
+      <a href={`mailto:${site.email}`} class="mono">
+        {site.email}
+      </a>
+    </p>
+  </div>
+</dialog>
+
+<style>
+  /* An 80px strip at the top of the page. When it scrolls out of view, the header gains its border. */
+  .scroll-sentinel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 80px;
+    pointer-events: none;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid transparent;
+    transition:
+      border-color var(--dur-2) var(--ease-out),
+      background-color var(--dur-2) var(--ease-out);
+  }
+
+  .site-header[data-scrolled] {
+    border-bottom-color: var(--rule);
+    background: color-mix(in srgb, var(--paper) 86%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    letter-spacing: -0.01em;
+    line-height: 1;
+    text-decoration: none;
+    padding-block: 0.5rem;
+  }
+
+  .nav-link {
+    display: inline-block;
+    padding-block: 0.6rem;
+    text-decoration-color: transparent;
+    transition: text-decoration-color var(--dur-1) var(--ease-out);
+  }
+
+  .nav-link:hover,
+  .nav-link[aria-current='page'] {
+    text-decoration-color: var(--amber);
+    text-decoration-thickness: max(1.5px, 0.08em);
+  }
+
+  .menu-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  /*
+   * Visibility by breakpoint lives here, not in utility classes: scoped styles are unlayered and
+   * always beat Tailwind's layered utilities, so one property must have one owner.
+   */
+  .primary-nav {
+    display: none;
+  }
+
+  @media (width >= 48rem) {
+    .primary-nav {
+      display: block;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+  }
+
+  .menu {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .menu[open] {
+    animation: menu-in var(--dur-2) var(--ease-out);
+  }
+
+  .menu::backdrop {
+    background: var(--paper);
+  }
+
+  .menu-link {
+    display: inline-block;
+    padding-block: 0.25rem;
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-decoration-color: transparent;
+  }
+
+  .menu-link:hover,
+  .menu-link[aria-current='page'] {
+    text-decoration-color: var(--amber);
+    text-decoration-thickness: 3px;
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

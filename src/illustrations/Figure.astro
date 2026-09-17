@@ -1,0 +1,30 @@
+---
+/*
+ * One place that knows every drawing by name, so content can ask for a figure with a string.
+ * The wrapper carries `data-draw`, which the draw-in script looks for.
+ */
+import DeviceExploded from './DeviceExploded.astro';
+import FourCorners from './FourCorners.astro';
+import InvoiceToData from './InvoiceToData.astro';
+import ReportingClock from './ReportingClock.astro';
+import { rich } from '@/lib/rich';
+import type { FigureName } from '@content/types';
+
+interface Props {
+  name: FigureName;
+  /** Unique on the page. */
+  id: string;
+  caption?: string;
+  class?: string;
+}
+
+const { name, id, caption, class: className } = Astro.props;
+---
+
+<figure class:list={['fig', className]} data-draw>
+  {name === 'device' && <DeviceExploded id={id} />}
+  {name === 'invoice' && <InvoiceToData id={id} />}
+  {name === 'clock' && <ReportingClock id={id} />}
+  {name === 'corners' && <FourCorners id={id} />}
+  {caption && <figcaption class="fig-caption" set:html={rich(caption)} />}
+</figure>

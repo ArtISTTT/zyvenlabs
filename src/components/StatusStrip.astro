@@ -1,0 +1,103 @@
+---
+import { todayInBrussels } from '@/lib/dates';
+import { statusParts } from '@/lib/status';
+import { status } from '@content/home';
+
+const today = todayInBrussels();
+const items = status.map((item) => ({ ...item, ...statusParts(item, today) }));
+---
+
+<ul class="status t-data" aria-label="Deadlines">
+  {items.map((item) => (
+    <li data-status data-date={item.date} data-pending={item.pending} data-in-force={item.inForce}>
+      <span class="dot" aria-hidden="true" />
+      <span class="label">{item.label}:</span>{' '}
+      <span class="value">
+        <span data-status-prefix>{item.prefix}</span>
+        <time datetime={item.date} data-status-time>
+          {item.text}
+        </time>
+      </span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  /* A small status table: one line per item on phones, three across on desktop. */
+  .status {
+    display: grid;
+    gap: 0.5rem 2rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--rule);
+    color: var(--graphite);
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5em;
+  }
+
+  .value {
+    color: var(--ink);
+  }
+
+  .dot {
+    display: none;
+    align-self: center;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--amber);
+    animation: pulse 2s var(--ease-in-out) infinite;
+  }
+
+  li[data-in-force='true'] .dot {
+    display: inline-block;
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .status {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 64rem) {
+    .status {
+      grid-template-columns: repeat(3, auto);
+      justify-content: space-between;
+    }
+
+    li {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 0.55em;
+    }
+
+    /* Label on the first line, value under it, aligned past the dot. */
+    .label {
+      grid-column: 2;
+    }
+
+    .value {
+      grid-column: 2;
+    }
+
+    .dot {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    li:not([data-in-force='true']) .label,
+    li:not([data-in-force='true']) .value {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

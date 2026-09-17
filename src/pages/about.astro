@@ -1,0 +1,103 @@
+---
+import Base from '@/layouts/Base.astro';
+import HowWeWork from '@/components/HowWeWork.astro';
+import EmailCopy from '@/components/EmailCopy.astro';
+import { rich } from '@/lib/rich';
+import { about, meta } from '@content/about';
+import { site } from '@content/site';
+---
+
+<Base meta={meta}>
+  <div class="wrap page-top">
+    <h1 class="title">{about.h1}</h1>
+  </div>
+
+  <section class="wrap block" aria-labelledby="who">
+    <div class="grid-page">
+      <h2 id="who" class="t-h2 col-margin">
+        {about.who.title}
+      </h2>
+      <p class="measure col-text mt-8 lg:mt-0">{about.who.body}</p>
+    </div>
+  </section>
+
+  <section class="wrap section-gap" aria-labelledby="now">
+    <div class="grid-page">
+      <h2 id="now" class="t-h2 col-margin">
+        {about.now.title}
+      </h2>
+      <p class="measure col-text mt-8 lg:mt-0" set:html={rich(about.now.body)} />
+    </div>
+  </section>
+
+  <HowWeWork />
+
+  <section class="wrap section-gap" aria-labelledby="company">
+    <div class="grid-page">
+      <h2 id="company" class="t-h2 col-margin">
+        {about.company.title}
+      </h2>
+      <dl class="facts col-text mt-8 lg:mt-0">
+        {about.company.facts.map((fact) => (
+          <div>
+            <dt class="t-small fact-term text-graphite">{fact.term}</dt>
+            <dd>{fact.detail === site.email ? <EmailCopy /> : fact.detail}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap section-gap" aria-labelledby="why">
+    <div class="grid-page">
+      <h2 id="why" class="t-h2 col-margin">
+        {about.why.title}
+      </h2>
+      <p class="measure t-lead col-text mt-8 lg:mt-0">{about.why.body}</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-top {
+    padding-top: clamp(2.5rem, 7vw, 6rem);
+  }
+
+  .title {
+    font-size: var(--step-4);
+    letter-spacing: -0.018em;
+  }
+
+  .block {
+    margin-top: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .facts {
+    display: grid;
+    max-width: 46rem;
+  }
+
+  .facts > div {
+    display: grid;
+    gap: 0.1rem 1.5rem;
+    padding-block: 0.85rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .fact-term {
+    font-variant-caps: normal;
+    letter-spacing: 0;
+  }
+
+  .facts > div:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  @media (width >= 40rem) {
+    .facts > div {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+</style>

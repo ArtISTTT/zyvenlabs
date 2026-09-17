@@ -1,0 +1,320 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import './font-fallbacks.css';
+@import './drawings.css';
+
+@theme inline {
+  --color-*: initial;
+  --color-paper: var(--paper);
+  --color-film: var(--film);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-rule: var(--rule);
+  --color-amber: var(--amber);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-*: initial;
+  --font-serif: var(--font-serif);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+
+  --text-*: initial;
+  --text-step--2: var(--step--2);
+  --text-step--1: var(--step--1);
+  --text-step-0: var(--step-0);
+  --text-step-1: var(--step-1);
+  --text-step-2: var(--step-2);
+  --text-step-3: var(--step-3);
+  --text-step-4: var(--step-4);
+  --text-step-hero: var(--step-hero);
+
+  --ease-*: initial;
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+}
+
+@font-face {
+  font-family: 'Literata';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/literata-roman.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Literata';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/literata-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/martian-mono.woff2') format('woff2');
+}
+
+/* Registered so the hero's day count can be animated as a number. */
+@property --days {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-synthesis: none;
+    font-variant-numeric: oldstyle-nums proportional-nums;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header-h) + 1.5rem);
+    background: var(--paper);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* The grid scrolls with the page, like paper. The hero and the timeline band are opaque, so it
+     never runs under the headline or the signature. */
+  main {
+    background-image: var(--drafting-grid);
+    background-size:
+      64px 64px,
+      64px 64px,
+      8px 8px,
+      8px 8px;
+  }
+
+  body {
+    min-height: 100svh;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: var(--step-0);
+    line-height: var(--leading-body);
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-variant-numeric: lining-nums proportional-nums;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  /* One weight. Emphasis is italic, strong emphasis is small caps. See DESIGN.md. */
+  strong,
+  b,
+  dt {
+    font-weight: 400;
+    font-variant-caps: small-caps;
+    letter-spacing: 0.03em;
+  }
+
+  /* Links keep the text color. The amber underline is what marks them, so they never rely on color alone. */
+  a {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--amber);
+    text-decoration-thickness: max(1.5px, 0.08em);
+    text-underline-offset: 0.24em;
+    transition: text-decoration-thickness var(--dur-1) var(--ease-out);
+  }
+
+  a:hover {
+    text-decoration-thickness: max(3px, 0.16em);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* Dates in running prose stay in the serif. Only data displays opt in to the mono (t-data, .mono). */
+  code,
+  kbd,
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    font-variant-numeric: normal;
+    letter-spacing: -0.01em;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Layout primitives. */
+@utility wrap {
+  width: 100%;
+  max-width: calc(var(--page-max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility grid-page {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--column-gap);
+}
+
+@utility section-gap {
+  margin-top: var(--section-gap);
+}
+
+/* The document convention: labels and numerals in a margin column, text in the text column. */
+@utility col-margin {
+  grid-column: 1 / -1;
+  @media (width >= 64rem) {
+    grid-column: 1 / span 4;
+  }
+}
+
+@utility col-text {
+  grid-column: 1 / -1;
+  @media (width >= 64rem) {
+    grid-column: 5 / -1;
+  }
+}
+
+/* Type roles. */
+@utility t-hero {
+  font-family: var(--font-display);
+  font-size: var(--step-hero);
+  line-height: 1;
+  letter-spacing: -0.024em;
+}
+
+@utility t-h2 {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  line-height: var(--leading-tight);
+}
+
+@utility t-h3 {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.15;
+}
+
+@utility t-lead {
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+@utility t-small {
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+
+@utility t-eyebrow {
+  font-size: var(--step-0);
+  font-variant-caps: small-caps;
+  font-variant-numeric: oldstyle-nums;
+  letter-spacing: 0.04em;
+  color: var(--graphite);
+}
+
+@utility t-data {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  line-height: 1.5;
+  font-variant-numeric: normal;
+  letter-spacing: -0.01em;
+}
+
+@utility measure {
+  max-width: var(--measure);
+}
+
+@utility tnum {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Present only with or only without JavaScript. The `js` class is set by the inline head script. */
+@layer components {
+  html.js .no-js-only,
+  html:not(.js) .js-only {
+    display: none !important;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.55rem 1.1rem;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--ink);
+    font-size: var(--step-0);
+    line-height: 1.2;
+    text-decoration: none;
+    transition:
+      background-color var(--dur-1) var(--ease-out),
+      color var(--dur-1) var(--ease-out);
+  }
+
+  .btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .btn-quiet {
+    min-height: 2rem;
+    padding: 0.25rem 0.6rem;
+    border-color: var(--graphite);
+    font-size: var(--step--1);
+  }
+
+  /* One orchestrated moment: the hero assembles once on load. */
+  .rise {
+    animation: rise var(--dur-3) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}

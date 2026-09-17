@@ -1,0 +1,49 @@
+---
+import Moon from '@lucide/astro/icons/moon';
+import Sun from '@lucide/astro/icons/sun';
+---
+
+<button type="button" class="theme-toggle js-only" data-theme-toggle aria-label="Switch theme">
+  <Moon class="icon-moon" size={18} stroke-width={1.5} aria-hidden="true" />
+  <Sun class="icon-sun" size={18} stroke-width={1.5} aria-hidden="true" />
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 2px;
+    color: var(--ink);
+  }
+
+  .theme-toggle :global(svg) {
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  .theme-toggle:hover :global(svg) {
+    transform: rotate(-12deg);
+  }
+
+  /* Show the theme you would switch to: moon while light, sun while dark. */
+  .theme-toggle :global(.icon-sun) {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .theme-toggle :global(.icon-sun) {
+      display: block;
+    }
+    :global(:root:not([data-theme='light'])) .theme-toggle :global(.icon-moon) {
+      display: none;
+    }
+  }
+
+  :global(:root[data-theme='dark']) .theme-toggle :global(.icon-sun) {
+    display: block;
+  }
+  :global(:root[data-theme='dark']) .theme-toggle :global(.icon-moon) {
+    display: none;
+  }
+</style>
