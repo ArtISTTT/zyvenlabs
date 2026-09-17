@@ -18,7 +18,8 @@
     "size": "node scripts/bundle-size.mjs",
     "lhci": "lhci autorun",
     "astro": "astro",
-    "shots": "node scripts/screenshots.mjs"
+    "shots": "node scripts/screenshots.mjs",
+    "deploy": "bash deploy/deploy.sh"
   },
   "dependencies": {
     "@lucide/astro": "^1.47.0",

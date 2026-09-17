@@ -96,6 +96,10 @@ const structured = serializeJsonLd(graph(organization(), website(), ...jsonLd));
       */}
   </head>
   <body>
+    {/* Cloudflare's "Email Address Obfuscation" rewrites addresses into script-decoded placeholders,
+         which breaks the mailto links and the no-JavaScript promise. These two comments opt the
+         page out, whatever the zone setting is. */}
+    <Fragment set:html="<!--email_off-->" />
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
@@ -107,6 +111,7 @@ const structured = serializeJsonLd(graph(organization(), website(), ...jsonLd));
       <slot />
     </main>
     <Footer />
+    <Fragment set:html="<!--/email_off-->" />
     <script>
       import '@/scripts/site';
     </script>

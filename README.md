@@ -27,6 +27,7 @@ npm run dev        # http://localhost:4321
 | `npm run typecheck`     | `astro check` and `tsc --noEmit`, strictest settings                |
 | `npm test`              | Vitest: date math, timeline geometry, inline markup, content limits |
 | `npm run size`          | JavaScript per page, gzipped. Fails if the home page exceeds 120 kB |
+| `npm run deploy`        | Build and publish to the server, then smoke-test the live site      |
 | `npm run lhci`          | Lighthouse CI, mobile, on `/`, `/cra`, `/e-invoicing`. Needs Chrome |
 | `npm run shots visuals` | Screenshots of the built site into `docs/`, using the local Chrome  |
 
@@ -35,35 +36,77 @@ on every push. Lighthouse fails the build below 95 in any category, above 1.8 s 
 
 ## Build
 
-`npm run build` runs `astro build` and then `scripts/postbuild.mjs`, which writes `out/_headers`.
+`npm run build` runs `astro build` and then `scripts/postbuild.mjs`, which writes `out/_headers`
+(for Cloudflare Pages) and `out/_csp.txt` (for the Caddy server).
 The Content-Security-Policy allows scripts from this origin only. The inline scripts the site needs
 are allowed by SHA-256 hash, and the hashes are computed from the built HTML on every build, so
-the policy cannot go stale. Do not edit `out/_headers`; edit the script.
+the policy cannot go stale. Do not edit the generated files; edit the script.
 
-## Deploy to Cloudflare Pages
+## Deploy
 
-No Wrangler needed.
+The site runs on its own server (Ubuntu, Caddy) behind Cloudflare's proxy. A deploy uploads the
+built `out/` as a new release and switches a symlink. Nothing is built on the server, and nothing
+on it needs restarting.
 
-1. Cloudflare dashboard, Workers & Pages, Create, Pages, Connect to Git. Pick this repository.
-2. Build command: `npm run build`. Build output directory: `out`. Framework preset: none.
-3. Environment variable: `NODE_VERSION` = `22`.
-4. Deploy, then add `zyvenlabs.com` and `www.zyvenlabs.com` under Custom domains.
+```sh
+npm run deploy          # build, upload, activate, smoke-test https://zyvenlabs.com
+```
 
-`public/_headers` does not exist on purpose: the file is generated into `out/`. `public/_redirects`
-holds path redirects only.
+It uses the `zyvenlabs` SSH alias and logs in as `deploy`, a user that owns the site directory and
+has no sudo. After the switch it checks the live site: the home page loads, `/cra` carries the
+security headers, a missing page returns 404. If any of that fails it says how to roll back.
 
-### Redirect www to the apex domain
+**Automatic deploys.** Every push to `main` runs the checks in `.github/workflows/ci.yml`, and the
+`deploy` job then publishes exactly the build that was tested. It stays idle until these three
+repository secrets exist (Settings, Secrets and variables, Actions):
 
-This cannot be done in `_redirects`. Cloudflare Pages ignores domain-level rules in that file
-(see "Advanced redirects" in the Pages docs). Set it up once in the dashboard:
+| Secret               | Value                                                               |
+| -------------------- | ------------------------------------------------------------------- |
+| `DEPLOY_HOST`        | The server's address                                                |
+| `DEPLOY_SSH_KEY`     | The private key of the CI deploy key (`~/.ssh/zyvenlabs_ci_deploy`) |
+| `DEPLOY_KNOWN_HOSTS` | The server's host keys (`~/.ssh/zyvenlabs_ci_known_hosts`)          |
 
-1. Account Home, Bulk Redirects, Create a list. Add one entry: source `www.zyvenlabs.com`, target
-   `https://zyvenlabs.com`, status 301, with "Preserve query string", "Subpath matching" and
-   "Preserve path suffix" enabled.
-2. Create a Bulk Redirect rule from that list and enable it.
-3. DNS: add a proxied `A` record for `www` pointing to `192.0.2.1`.
+With the GitHub CLI, logged in to the account that owns the repository:
 
-Source: https://developers.cloudflare.com/pages/how-to/www-redirect/
+```sh
+gh secret set DEPLOY_HOST --body "<server address>"
+gh secret set DEPLOY_SSH_KEY < ~/.ssh/zyvenlabs_ci_deploy
+gh secret set DEPLOY_KNOWN_HOSTS < ~/.ssh/zyvenlabs_ci_known_hosts
+```
+
+**Rollback.** The five newest releases stay on the server.
+
+```sh
+ssh -l deploy zyvenlabs zyven-rollback --list   # what is there, and which one is live
+ssh -l deploy zyvenlabs zyven-rollback          # back to the release before the live one
+ssh -l deploy zyvenlabs zyven-rollback <name>   # to a specific one
+```
+
+**The server.** Everything about it is in `deploy/server/`, and `setup.sh` there is idempotent:
+run it again after changing the Caddyfile, or to rebuild the server from nothing.
+
+```sh
+rsync -az deploy/server/ zyvenlabs:/root/zyvenlabs-server/
+ssh zyvenlabs 'bash /root/zyvenlabs-server/setup.sh'
+```
+
+It installs Caddy from Caddy's own apt repository, a firewall (ssh, 80, 443), fail2ban, automatic
+security updates, the `deploy` user with the public keys in `authorized_keys.d/`, and the two
+release scripts. It does not change how you log in over SSH.
+
+What Caddy does (`deploy/server/Caddyfile`): serves `/var/www/zyvenlabs/current`, gets and renews
+Let's Encrypt certificates, redirects HTTP to HTTPS and `www` to the apex, turns `/cra.html` into
+`/cra`, serves the site's own 404 page, compresses, and sends the security headers. The
+Content-Security-Policy is read per request from `_csp.txt` in the live release, because its script
+hashes are computed at build time; a deploy therefore never touches Caddy. Hashed assets under
+`/_astro/` are cached for a year; pages are revalidated, so a deploy shows at once.
+
+**Cloudflare.** The zone should have SSL/TLS mode "Full (strict)" (the server has a real
+certificate) and the `A` records for the apex and `www` proxied to the server.
+
+`out/_headers` and `public/_redirects` are still generated. They are what Cloudflare Pages reads,
+so moving the site there remains a matter of connecting the repository (build command
+`npm run build`, output `out`). Caddy does not serve those two files.
 
 ## Where to change copy
 
@@ -182,7 +225,8 @@ src/
   pages/              routes, plus endpoints for sitemap, robots, humans.txt, icons, OG images
   scripts/            browser scripts: theme, header, copy, draw-in, status, timeline, scope
   styles/             tokens.css, global.css, font-fallbacks.css (generated)
-scripts/              build-fonts.py, postbuild.mjs, bundle-size.mjs
+scripts/              build-fonts.py, postbuild.mjs, bundle-size.mjs, screenshots.mjs
+deploy/               deploy.sh, and server/: Caddyfile, setup.sh, release scripts, deploy keys (public)
 docs/source-check.md  what was verified against which official source
 DESIGN.md             the design system and its rules
 ```

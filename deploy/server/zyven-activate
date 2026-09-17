@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Makes an uploaded release live. Runs on the server as the `deploy` user.
+#
+#   zyven-activate <release-name>
+#
+# The switch is one atomic rename of a symlink, so no request ever sees half a site.
+# The five newest releases are kept for rollback; older ones are removed.
+set -euo pipefail
+
+BASE=/var/www/zyvenlabs
+KEEP=5
+release="${1:-}"
+
+if [[ ! "$release" =~ ^[A-Za-z0-9._-]+$ ]]; then
+  echo "usage: zyven-activate <release-name>" >&2
+  exit 2
+fi
+
+dir="$BASE/releases/$release"
+for required in index.html 404.html _csp.txt; do
+  if [[ ! -s "$dir/$required" ]]; then
+    echo "refusing to activate $release: $required is missing or empty" >&2
+    exit 3
+  fi
+done
+
+# Readable by the web server whatever the uploader's umask was.
+chmod -R u=rwX,go=rX "$dir"
+
+ln -sfn "releases/$release" "$BASE/current.next"
+mv -T "$BASE/current.next" "$BASE/current"
+echo "live: $release"
+
+# Prune, newest first by name (names start with a UTC timestamp). Never remove the live one.
+mapfile -t all < <(find "$BASE/releases" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -r)
+for old in "${all[@]:$KEEP}"; do
+  [[ "$old" == "$release" ]] && continue
+  rm -rf -- "${BASE:?}/releases/$old"
+  echo "pruned: $old"
+done

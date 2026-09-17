@@ -39,6 +39,15 @@ jobs:
       - name: Lighthouse CI (mobile, all categories at 95 or above)
         run: npm run lhci
 
+      - name: Hand the built site to the deploy job
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: out
+          include-hidden-files: true
+          retention-days: 7
+
       - name: Keep the Lighthouse reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -46,3 +55,48 @@ jobs:
           name: lighthouse-reports
           path: .lighthouseci/reports
           if-no-files-found: ignore
+
+  # Publishes exactly what the checks above built and tested. Runs only for pushes to main, and
+  # only once the three deploy secrets exist (see README, "Deploy"). Until then it says so and passes.
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+    steps:
+      - name: Are the deploy secrets set?
+        id: ready
+        run: |
+          if [ -n "$DEPLOY_HOST" ] && [ -n "$DEPLOY_SSH_KEY" ] && [ -n "$DEPLOY_KNOWN_HOSTS" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Deploy skipped: set DEPLOY_HOST, DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS to turn it on."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.ok == 'true'
+
+      - uses: actions/download-artifact@v4
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          name: site
+          path: out
+
+      - name: SSH key and known host
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Publish and smoke-test
+        if: steps.ready.outputs.ok == 'true'
+        run: SKIP_BUILD=1 bash deploy/deploy.sh

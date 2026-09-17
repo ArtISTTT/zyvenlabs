@@ -1,0 +1,85 @@
+# Caddy configuration for zyvenlabs.com. Installed to /etc/caddy/Caddyfile by deploy/server/setup.sh.
+#
+# The site sits behind Cloudflare's proxy. Two consequences:
+#   - Cloudflare does the HTTP-to-HTTPS redirect at its edge. An origin redirect would loop if the
+#     zone's SSL mode were ever "Flexible", so Caddy serves the same site on both ports instead.
+#   - Visitors arrive from Cloudflare's addresses. Those ranges are trusted so that logs carry the
+#     real client IP. setup.sh fills them in from cloudflare.com/ips at install time.
+{
+	email artem.gazukin@zyvenlabs.com
+	auto_https disable_redirects
+	servers {
+		trusted_proxies static __CLOUDFLARE_RANGES__
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+(site) {
+	root * /var/www/zyvenlabs/current
+	encode zstd gzip
+
+	# HTTP to HTTPS, decided by the scheme the visitor used (Cloudflare passes it on), not by how
+	# Cloudflare reached this server. That makes it loop-proof in every Cloudflare SSL mode.
+	@insecure header X-Forwarded-Proto http
+	redir @insecure https://{host}{uri} 301
+
+	# www to apex. Cloudflare Pages could not do this in _redirects; here it is one line.
+	@www host www.zyvenlabs.com
+	redir @www https://zyvenlabs.com{uri} 301
+
+	# Files in the build that are meant for Cloudflare Pages or for this server, not for visitors.
+	@internal path /_headers /_redirects /_csp.txt
+	error @internal 404
+
+	# Clean URLs. The build emits /cra.html; the canonical address is /cra.
+	redir /index.html / 301
+	redir /home / 301
+	@html path_regexp html ^(.+)\.html$
+	redir @html {re.html.1} 301
+	try_files {path} {path}.html
+
+	header {
+		# The policy allows the site's two inline scripts by hash. The hashes are computed at build
+		# time (scripts/postbuild.mjs) and travel with each release, so the header is read from the
+		# release that is live. A deploy never needs to touch this file or reload Caddy.
+		Content-Security-Policy "{file./var/www/zyvenlabs/current/_csp.txt}"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), browsing-topics=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	# Hashed assets never change. HTML and everything else is revalidated, so a deploy shows at once.
+	@immutable path /_astro/*
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+	@og path /og/*
+	header @og Cache-Control "public, max-age=86400"
+	@pages not path /_astro/* /og/*
+	header @pages Cache-Control "public, max-age=0, must-revalidate"
+
+	file_server
+
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+
+	log {
+		output file /var/log/caddy/zyvenlabs.access.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+		format json
+	}
+}
+
+http://zyvenlabs.com, http://www.zyvenlabs.com {
+	import site
+}
+
+https://zyvenlabs.com, https://www.zyvenlabs.com {
+	import site
+}

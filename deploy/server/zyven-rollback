@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Puts the previous release back. Runs on the server as the `deploy` user.
+#
+#   zyven-rollback            the release before the live one
+#   zyven-rollback <name>     a specific release
+#   zyven-rollback --list     what is there
+set -euo pipefail
+
+BASE=/var/www/zyvenlabs
+live="$(basename "$(readlink "$BASE/current" 2>/dev/null || true)")"
+mapfile -t all < <(find "$BASE/releases" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -r)
+
+if [[ "${1:-}" == "--list" ]]; then
+  for name in "${all[@]}"; do
+    [[ "$name" == "$live" ]] && echo "* $name (live)" || echo "  $name"
+  done
+  exit 0
+fi
+
+target="${1:-}"
+if [[ -z "$target" ]]; then
+  for name in "${all[@]}"; do
+    if [[ "$name" < "$live" ]]; then
+      target="$name"
+      break
+    fi
+  done
+fi
+
+if [[ -z "$target" || ! -d "$BASE/releases/$target" ]]; then
+  echo "no release to roll back to" >&2
+  exit 1
+fi
+
+ln -sfn "releases/$target" "$BASE/current.next"
+mv -T "$BASE/current.next" "$BASE/current"
+echo "rolled back: $live -> $target"
