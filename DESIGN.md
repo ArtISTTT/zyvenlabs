@@ -95,7 +95,7 @@ Fluid between a 320 px and a 1440 px viewport. Ratio 1.2 on small screens, 1.333
 | `--step-2`    | 24.5 px | 32 px   | Long-form h2, timeline title (`t-h3`)           |
 | `--step-3`    | 29.4 px | 42.6 px | Section headings (`t-h2`), timeline years       |
 | `--step-4`    | 35.3 px | 56.8 px | Page titles, numerals, mobile menu              |
-| `--step-hero` | 36 px   | 96 px   | The home headline only (`t-hero`), leading 1.0  |
+| `--step-hero` | 36 px   | 88 px   | The home headline only (`t-hero`), leading 1.0  |
 
 Line height: 1.06 to 1.08 for display, 1.6 for body, 1.65 for long-form. Headings use
 `text-wrap: balance`, paragraphs `text-wrap: pretty`.
@@ -114,11 +114,16 @@ so the numbers look low. They were calibrated by counting characters in rendered
 - Everything is left-aligned, ragged right. Nothing is centered.
 - Between sections: `--section-gap`, 80 to 176 px. Use `section-gap`.
 - Inside components: Tailwind's 4 px grid (`p-4` is 16 px). Do not invent values between steps.
-- **One asymmetric moment:** the hero. The headline runs the full width at up to 96 px. Under it the
-  text block sits bottom-left and the day count to full CRA application sits bottom-right, in the
-  mono at up to 16 rem, in graphite so that the largest thing on the page is still second in rank.
-  Its top overlaps the headline's last line. A short amber tick and a one-line label sit under it.
-  On small screens the number follows the headline directly, so it is on the first screen.
+- **One asymmetric moment:** the hero. The headline runs the full width in four lines. Under it
+  the text block sits bottom-left and the day count to full CRA application sits bottom-right, in
+  the mono, in graphite so that the largest thing on the page is still second in rank. A short
+  amber tick and a one-line label sit under it. On small screens the number follows the headline
+  directly, so it is on the first screen.
+- **The hero fits the first screen.** The headline and the number are sized by width but capped by
+  height (`10svh` and `22svh`), and the hero's paddings are in `svh` too. From 1280 x 700 up, the
+  headline, the text, the actions, the number and the status strip are all above the fold. Keep it
+  that way: check at 1440 x 780, which is a 13-inch laptop with the browser's bars. The number
+  does not overlap the headline: at four lines the last line is long, and the digits ran into it.
 - Focus areas: text in columns 1 to 6, the drawing in columns 8 to 12, both areas the same way
   round. On small screens the drawing comes first.
 - **One full-bleed moment:** the timeline band, the only place `film` appears.
