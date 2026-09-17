@@ -65,7 +65,7 @@ const daysLeft = Math.max(0, daysBetween(todayInBrussels(), countdown.date));
     flex-direction: column;
     min-height: calc(100svh - var(--header-h));
     padding-top: clamp(1.75rem, 6svh, 6rem);
-    padding-bottom: 1.25rem;
+    padding-bottom: clamp(1.25rem, 3svh, 2.5rem);
     background: var(--paper);
     /* Paper edge to edge, so the blueprint grid never shows in the gutters beside the hero. */
     box-shadow: 0 0 0 100vmax var(--paper);

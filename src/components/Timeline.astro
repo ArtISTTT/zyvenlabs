@@ -54,7 +54,7 @@ const daysLeft = target ? daysBetween(today, target.date) : 0;
 
 <section
   id="timeline"
-  class="tl section-gap"
+  class="tl"
   aria-labelledby="tl-title"
   data-timeline
   data-start={range.start}
@@ -218,6 +218,7 @@ const daysLeft = target ? daysBetween(today, target.date) : 0;
     --tl-edge: max(var(--gutter), calc((100vw - var(--page-max)) / 2));
     --tl-pad-l: calc(var(--tl-edge) + var(--tl-label-w) + 0.75rem);
     --tl-pad-r: calc(var(--tl-edge) + 6rem);
+    /* No gap above the band: a transparent gap between two opaque blocks shows the grid as a strip. */
     background: var(--film);
   }
 
