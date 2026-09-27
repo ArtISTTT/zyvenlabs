@@ -6,6 +6,9 @@ out/
 # dependencies
 node_modules/
 
+# Python bytecode (scripts/, tools/)
+__pycache__/
+
 # font build cache (scripts/build-fonts.py)
 .font-cache/
 .venv-fonts/

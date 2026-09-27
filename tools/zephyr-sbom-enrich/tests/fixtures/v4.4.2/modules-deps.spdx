@@ -1,0 +1,69 @@
+# Synthetic fixture shaped after zspdx/writer.py in Zephyr v4.4.2. Not real west spdx output.
+SPDXVersion: SPDX-2.3
+DataLicense: CC0-1.0
+SPDXID: SPDXRef-DOCUMENT
+DocumentName: modules-deps
+DocumentNamespace: http://spdx.org/spdxdocs/zephyr-fixture/modules-deps
+Creator: Tool: Zephyr SPDX builder
+Created: 2026-09-27T10:00:00Z
+
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-zephyr-deps
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-mbedtls-deps
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-hal-nordic-deps
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-lvgl-deps
+
+##### Package: zephyr
+
+PackageName: zephyr
+SPDXID: SPDXRef-zephyr-deps
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageDownloadLocation: git+https://github.com/zephyrproject-rtos/zephyr@1f6a3c2d9e8b7a6f5e4d3c2b1a0f9e8d7c6b5a49
+PackageVersion: 4.4.2
+PackageSupplier: Organization: zephyrproject
+ExternalRef: PACKAGE-MANAGER purl pkg:github/zephyrproject-rtos/zephyr@v4.4.2
+ExternalRef: SECURITY cpe23Type cpe:2.3:o:zephyrproject:zephyr:4.4.2:-:*:*:*:*:*:*
+FilesAnalyzed: false
+PackageComment: Utility target; no files
+
+##### Package: mbed-tls
+
+PackageName: mbed_tls
+SPDXID: SPDXRef-mbedtls-deps
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 4.1.0
+PackageSupplier: Organization: arm
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:arm:mbed_tls:4.1.0:*:*:*:*:*:*:*
+ExternalRef: PACKAGE-MANAGER purl pkg:github/Mbed-TLS/mbedtls@v4.1.0
+FilesAnalyzed: false
+PackageComment: Utility target; no files
+
+##### Package: hal-nordic-deps
+
+PackageName: hal_nordic-deps
+SPDXID: SPDXRef-hal-nordic-deps
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageDownloadLocation: NOASSERTION
+FilesAnalyzed: false
+PackageComment: Utility target; no files
+
+##### Package: lvgl-deps
+
+PackageName: lvgl-deps
+SPDXID: SPDXRef-lvgl-deps
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageDownloadLocation: NOASSERTION
+FilesAnalyzed: false
+PackageComment: Utility target; no files
+
+Relationship: SPDXRef-mbedtls-deps DEPENDENCY_OF SPDXRef-zephyr-deps
+Relationship: SPDXRef-hal-nordic-deps DEPENDENCY_OF SPDXRef-zephyr-deps
+Relationship: SPDXRef-lvgl-deps DEPENDENCY_OF SPDXRef-zephyr-deps

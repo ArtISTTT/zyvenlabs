@@ -1,0 +1,99 @@
+# Synthetic fixture shaped after zspdx/writer.py in Zephyr v4.4.2. Not real west spdx output.
+SPDXVersion: SPDX-2.3
+DataLicense: CC0-1.0
+SPDXID: SPDXRef-DOCUMENT
+DocumentName: zephyr-sources
+DocumentNamespace: http://spdx.org/spdxdocs/zephyr-fixture/zephyr-sources
+Creator: Tool: Zephyr SPDX builder
+Created: 2026-09-27T10:00:00Z
+
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-zephyr-sources
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-mbedtls-sources
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-hal-nordic-sources
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-lvgl-sources
+
+##### Package: zephyr-sources
+
+PackageName: zephyr-sources
+SPDXID: SPDXRef-zephyr-sources
+PackageLicenseConcluded: Apache-2.0
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: SOURCE
+PackageDownloadLocation: git+https://github.com/zephyrproject-rtos/zephyr@1f6a3c2d9e8b7a6f5e4d3c2b1a0f9e8d7c6b5a49
+PackageVersion: 4.4.2
+ExternalRef: SECURITY cpe23Type cpe:2.3:o:zephyrproject:zephyr:4.4.2:-:*:*:*:*:*:*
+ExternalRef: PACKAGE-MANAGER purl pkg:github/zephyrproject-rtos/zephyr@v4.4.2
+PackageLicenseInfoFromFiles: Apache-2.0
+FilesAnalyzed: true
+PackageVerificationCode: 0fd46f309286cac466c1261f3f454b58856bb30c
+
+FileName: ./kernel/sched.c
+SPDXID: SPDXRef-File-sched.c
+FileChecksum: SHA1: 928bf5d643edd10686d2ef0b60ab33a82b85519c
+LicenseConcluded: Apache-2.0
+LicenseInfoInFile: Apache-2.0
+FileCopyrightText: NOASSERTION
+
+FileName: ./subsys/net/ip/net_core.c
+SPDXID: SPDXRef-File-net-core.c
+FileChecksum: SHA1: 8bb62a0c0e3cbb982ea71bfe595363d81c474187
+LicenseConcluded: Apache-2.0
+LicenseInfoInFile: Apache-2.0
+FileCopyrightText: NOASSERTION
+
+##### Package: mbedtls-sources
+
+PackageName: mbedtls-sources
+SPDXID: SPDXRef-mbedtls-sources
+PackageLicenseConcluded: Apache-2.0
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: SOURCE
+PackageDownloadLocation: git+https://github.com/zephyrproject-rtos/mbedtls@a3e190fe0f58b4c07a5ab79d3a0b1b8c9d2e1f3a
+PackageVersion: a3e190fe0f58b4c07a5ab79d3a0b1b8c9d2e1f3a
+PackageLicenseInfoFromFiles: Apache-2.0
+FilesAnalyzed: true
+PackageVerificationCode: 200fb6da0eb9e5a9c2e5c9687e4bd76d7025cfdb
+
+FileName: ./library/ssl_msg.c
+SPDXID: SPDXRef-File-ssl-msg.c
+FileChecksum: SHA1: 19d25d9252b0f5f5a2c36ed14fb1d1efa739e569
+LicenseConcluded: Apache-2.0
+LicenseInfoInFile: Apache-2.0
+FileCopyrightText: NOASSERTION
+
+##### Package: hal-nordic-sources
+
+PackageName: hal_nordic-sources
+SPDXID: SPDXRef-hal-nordic-sources
+PackageLicenseConcluded: BSD-3-Clause
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: SOURCE
+PackageDownloadLocation: git+https://github.com/zephyrproject-rtos/hal_nordic@7c2d8e4f1a9b3c5d6e7f8091a2b3c4d5e6f70812
+PackageVersion: 7c2d8e4f1a9b3c5d6e7f8091a2b3c4d5e6f70812
+PackageLicenseInfoFromFiles: BSD-3-Clause
+FilesAnalyzed: true
+PackageVerificationCode: a2b43389535985e48607dc2a06d4e44cff2313f6
+
+FileName: ./nrfx/drivers/src/nrfx_uarte.c
+SPDXID: SPDXRef-File-nrfx-uarte.c
+FileChecksum: SHA1: 62a2ddd53f2011e6456282eed163f7fb0d3bd3e7
+LicenseConcluded: BSD-3-Clause
+LicenseInfoInFile: BSD-3-Clause
+FileCopyrightText: NOASSERTION
+
+##### Package: lvgl-sources
+
+PackageName: lvgl-sources
+SPDXID: SPDXRef-lvgl-sources
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: SOURCE
+PackageDownloadLocation: git+https://github.com/zephyrproject-rtos/lvgl@5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f
+PackageVersion: 5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f
+FilesAnalyzed: false
+PackageComment: Utility target; no files
+

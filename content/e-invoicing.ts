@@ -257,4 +257,6 @@ export const eInvoicing: Longform = {
     { text: 'What we’re learning about the CRA', href: '/cra' },
     { text: 'Are you in scope?', href: '/#in-scope' },
   ],
+  // No "Further reading" yet: none of the planned articles is about e-invoicing, and `Topic` has no
+  // e-invoicing topic. When one is planned, add the topic and list it here as `furtherReading`.
 };

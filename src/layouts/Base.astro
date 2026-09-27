@@ -5,6 +5,7 @@ import italicUrl from '@/assets/fonts/literata-italic.woff2?url';
 import monoUrl from '@/assets/fonts/martian-mono.woff2?url';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import { FEED_PATH } from '@/lib/articles';
 import {
   absoluteUrl,
   canonicalUrl,
@@ -26,12 +27,38 @@ interface Props {
   noindex?: boolean;
   /** OG image slug. Defaults to the page's own image. */
   ogSlug?: string;
+  /** The <title>, when it is not `meta.title`. Articles add the site name. */
+  title?: string | undefined;
+  /** Absolute URL, for a page first published elsewhere. Defaults to the page's own address. */
+  canonical?: string | undefined;
 }
 
-const { meta, jsonLd = [], preload = [], noindex = false, ogSlug = slugOf(meta) } = Astro.props;
-const canonical = canonicalUrl(meta);
+const {
+  meta,
+  jsonLd = [],
+  preload = [],
+  noindex = false,
+  ogSlug = slugOf(meta),
+  title = meta.title,
+  canonical = canonicalUrl(meta),
+} = Astro.props;
 const ogImage = absoluteUrl(`/og/${ogSlug}.png`);
 const structured = serializeJsonLd(graph(organization(), website(), ...jsonLd));
+
+// hreflang: the page itself, each translation, and x-default pointing at English. Nothing until a
+// page has a translation.
+const translations = Object.entries(meta.translations ?? {});
+const alternates = translations.length
+  ? [
+      { lang: 'en', href: canonical },
+      ...translations.map(([lang, path]) => ({ lang, href: absoluteUrl(path) })),
+      { lang: 'x-default', href: canonical },
+    ]
+  : [];
+const verification = [
+  { name: 'google-site-verification', content: site.searchVerification.google },
+  { name: 'msvalidate.01', content: site.searchVerification.bing },
+].filter((tag) => tag.content);
 ---
 
 <!doctype html>
@@ -39,9 +66,20 @@ const structured = serializeJsonLd(graph(organization(), website(), ...jsonLd));
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{meta.title}</title>
+    <title>{title}</title>
     <meta name="description" content={meta.description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!noindex &&
+      alternates.map((alt) => <link rel="alternate" hreflang={alt.lang} href={alt.href} />)}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.name}: articles`}
+      href={FEED_PATH}
+    />
+    {verification.map((tag) => (
+      <meta name={tag.name} content={tag.content} />
+    ))}
 
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)" />

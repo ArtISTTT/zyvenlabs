@@ -7,7 +7,9 @@ interface Props {
 }
 
 const { path } = Astro.props;
-const isCurrent = (href: string) => path === href;
+// "page" on the page itself; "true" anywhere inside its section, e.g. on an article under /articles.
+const current = (href: string) =>
+  path === href ? 'page' : href !== '/' && path.startsWith(`${href}/`) ? 'true' : undefined;
 ---
 
 <div class="scroll-sentinel" data-scroll-sentinel aria-hidden="true"></div>
@@ -23,11 +25,7 @@ const isCurrent = (href: string) => path === href;
         <ul class="flex items-center gap-7">
           {nav.map((item) => (
             <li>
-              <a
-                href={item.href}
-                class="nav-link"
-                aria-current={isCurrent(item.href) ? 'page' : undefined}
-              >
+              <a href={item.href} class="nav-link" aria-current={current(item.href)}>
                 {item.label}
               </a>
             </li>
@@ -68,11 +66,7 @@ const isCurrent = (href: string) => path === href;
       <ul class="flex flex-col gap-2">
         {[{ label: 'Home', href: '/' }, ...nav].map((item) => (
           <li>
-            <a
-              href={item.href}
-              class="menu-link"
-              aria-current={isCurrent(item.href) ? 'page' : undefined}
-            >
+            <a href={item.href} class="menu-link" aria-current={current(item.href)}>
               {item.label}
             </a>
           </li>
@@ -132,7 +126,7 @@ const isCurrent = (href: string) => path === href;
   }
 
   .nav-link:hover,
-  .nav-link[aria-current='page'] {
+  .nav-link[aria-current] {
     text-decoration-color: var(--amber);
     text-decoration-thickness: max(1.5px, 0.08em);
   }
@@ -195,7 +189,7 @@ const isCurrent = (href: string) => path === href;
   }
 
   .menu-link:hover,
-  .menu-link[aria-current='page'] {
+  .menu-link[aria-current] {
     text-decoration-color: var(--amber);
     text-decoration-thickness: 3px;
   }

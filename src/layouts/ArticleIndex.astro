@@ -1,0 +1,265 @@
+---
+/*
+ * /articles and /articles/topic/<topic>. Newest first. The newest is the lead entry: its title at
+ * display size and its sections listed, so the page says what is in it even with one article.
+ * Every entry keeps its data (date, kind, reading time, topics) in the margin column, the way the
+ * rest of the site keeps labels and numerals there. Topic links appear only when they filter
+ * something. No script.
+ */
+import Base from './Base.astro';
+import Contact from '@/components/Contact.astro';
+import { ARTICLES_PATH, topicPath, topicsInUse, withTopic } from '@/lib/articles';
+import { formatDate } from '@/lib/dates';
+import { rich } from '@/lib/rich';
+import { articles } from '@content/articles';
+import type { Article, PageMeta, Topic } from '@content/types';
+import { articlePage, index, kinds, subscribe, topicOrder, topics } from '@content/writing';
+
+interface Props {
+  meta: PageMeta;
+  h1: string;
+  intro: string;
+  list: Article[];
+  /** The topic page being shown. Unset on /articles. */
+  topic?: Topic;
+}
+
+const { meta, h1, intro, list, topic } = Astro.props;
+const used = topicsInUse(articles, topicOrder);
+// A topic link is worth showing only if it narrows the list.
+const filters = used.some((t) => withTopic(articles, t).length < articles.length);
+---
+
+<Base meta={meta} ogSlug="articles">
+  <header class="wrap grid-page page-top">
+    <h1 class="title">{h1}</h1>
+    <div class="col-text intro">
+      <p class="measure">{intro}</p>
+      <p class="measure t-small text-graphite mt-4" set:html={rich(subscribe.line)} />
+      {(filters || topic) && (
+        <nav class="filters t-small" aria-label={index.topicsLabel}>
+          <ul>
+            <li>
+              <a href={ARTICLES_PATH} aria-current={topic ? undefined : 'page'}>
+                {index.all}
+              </a>
+            </li>
+            {filters &&
+              used.map((t) => (
+                <li>
+                  <a href={topicPath(t)} aria-current={t === topic ? 'page' : undefined}>
+                    {topics[t].label}
+                  </a>
+                  <span class="t-data text-graphite">{withTopic(articles, t).length}</span>
+                </li>
+              ))}
+          </ul>
+        </nav>
+      )}
+    </div>
+  </header>
+
+  <ol class="wrap entries">
+    {list.map((article, i) => (
+      <li class:list={['grid-page entry', i === 0 && 'lead-entry']}>
+        <p class="t-data data text-graphite">
+          <time datetime={article.published}>{formatDate(article.published)}</time>
+          <span>{kinds[article.kind]}</span>
+          <span>
+            {article.readingMinutes} {articlePage.minutes}
+          </span>
+          <span class="labels">
+            {article.topics.map((t) => (
+              <a href={topicPath(t)}>{topics[t].label}</a>
+            ))}
+          </span>
+        </p>
+        <article class="col-text body">
+          <h2 class="entry-title">
+            <a href={article.meta.path}>{article.h1}</a>
+          </h2>
+          <p class="measure description">{article.meta.description}</p>
+          {i === 0 && (
+            <div class="contents">
+              <h3 class="t-small text-graphite">{index.inThisPiece}</h3>
+              <ol>
+                {article.sections.map((section) => (
+                  <li>
+                    <a
+                      href={`${article.meta.path}#${section.id}`}
+                      set:html={rich(section.heading)}
+                    />
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </article>
+      </li>
+    ))}
+  </ol>
+
+  <Contact />
+</Base>
+
+<style>
+  .page-top {
+    padding-top: clamp(2.5rem, 7vw, 6rem);
+  }
+
+  .title {
+    grid-column: 1 / -1;
+    font-size: var(--step-4);
+    letter-spacing: -0.018em;
+  }
+
+  .intro {
+    margin-top: 1.5rem;
+  }
+
+  @media (width >= 64rem) {
+    .intro {
+      margin-top: 0.5rem;
+    }
+  }
+
+  .filters ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .filters li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+
+  .filters a {
+    display: inline-block;
+    padding-block: 0.45rem;
+    text-decoration-color: transparent;
+  }
+
+  .filters a:hover,
+  .filters a[aria-current] {
+    text-decoration-color: var(--amber);
+    text-decoration-thickness: max(1.5px, 0.08em);
+  }
+
+  /* Entries: data in the margin column, the piece in the text column, a rule between them. */
+  .entries {
+    margin-top: clamp(3rem, 7vw, 5.5rem);
+  }
+
+  .entry {
+    padding-block: clamp(1.75rem, 4vw, 2.75rem);
+    border-top: 1px solid var(--rule);
+  }
+
+  .data {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.25rem;
+  }
+
+  .labels {
+    display: inline-flex;
+    gap: 0 0.9rem;
+  }
+
+  .labels a {
+    display: inline-block;
+  }
+
+  .body {
+    margin-top: 0.9rem;
+  }
+
+  @media (width >= 64rem) {
+    .data {
+      grid-column: 1 / span 3;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.35rem;
+      padding-top: 0.55rem;
+    }
+
+    .body {
+      margin-top: 0;
+    }
+  }
+
+  .entry-title {
+    font-size: var(--step-2);
+    line-height: 1.15;
+    letter-spacing: -0.012em;
+  }
+
+  .entry-title a {
+    text-decoration-color: transparent;
+  }
+
+  .entry-title a:hover {
+    text-decoration-color: var(--amber);
+  }
+
+  .description {
+    margin-top: 0.75rem;
+  }
+
+  /* The newest piece leads: its title at display size, and what is in it. */
+  .lead-entry {
+    border-top: 1.25px solid var(--ink);
+  }
+
+  .lead-entry .entry-title {
+    font-size: var(--step-3);
+    line-height: 1.1;
+    letter-spacing: -0.016em;
+  }
+
+  .lead-entry .description {
+    margin-top: 1rem;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .contents {
+    margin-top: 2rem;
+    max-width: 38rem;
+  }
+
+  .contents ol {
+    margin-top: 0.5rem;
+    counter-reset: part;
+  }
+
+  .contents li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: baseline;
+    padding-block: 0.55rem;
+    border-top: 1px solid var(--rule);
+    counter-increment: part;
+  }
+
+  /* The parts of a piece are in reading order, so they carry their number, in the mono. */
+  .contents li::before {
+    content: counter(part);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--graphite);
+  }
+
+  .contents a {
+    text-decoration-color: transparent;
+  }
+
+  .contents a:hover {
+    text-decoration-color: var(--amber);
+    text-decoration-thickness: max(1.5px, 0.08em);
+  }
+</style>

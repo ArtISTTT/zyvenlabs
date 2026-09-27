@@ -239,6 +239,29 @@ areas) or a `{ type: 'figure', name, caption }` block (long-form pages).
 6% of ink (`--drafting-grid`). It scrolls with the page, like paper. The hero and the timeline band
 are opaque, so it never runs under the headline or the signature. The whiteprint paper stays plain.
 
+## Articles
+
+Articles use the long-form layout and add four things. None of them is a new color, face or weight.
+
+- **The title block.** A breadcrumb (Home → Articles → topic) in small text, then one line of data
+  in the mono, graphite: topic labels, published and updated dates, reading time. Then the H1. It
+  reads like the title block of a drawing: what, when, how long.
+- **Code.** A command in one block, what it printed in the next. The mono at the data size, no
+  syntax colors, no background (film belongs to the timeline). A command hangs off a 1.25 px ink
+  rule at its left edge; output off a dashed graphite one, the drawings' sign for something derived,
+  and it is labelled "Output" in graphite. A file carries its name as the label. Long lines scroll
+  sideways, and the block can be focused so the keyboard can scroll it too.
+- **Tables.** Hairlines between rows, column heads in small caps and graphite, row heads in the
+  serif, left-aligned, top-aligned. Under 36rem they scroll sideways instead of squeezing. The
+  caption says what the table is for. A table offered as CSV is generated from the same rows.
+- **Inline code wraps after underscores**, so `vulnerable_code_not_in_execute_path` fits a phone.
+
+At most one drawing per article, and most have none. Terminal output is a `<pre>`, never a
+screenshot. No embeds.
+
+The index and topic pages are type on a page like the rest: topics as plain links in the margin
+column with their counts in the mono, articles in the text column separated by hairlines.
+
 ## Accessibility floor
 
 WCAG 2.2 AA. One `h1` per page and no skipped heading levels. Focus is a 2 px ink outline with a

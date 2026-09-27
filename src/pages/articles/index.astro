@@ -1,0 +1,7 @@
+---
+import ArticleIndex from '@/layouts/ArticleIndex.astro';
+import { articles } from '@content/articles';
+import { index, meta } from '@content/writing';
+---
+
+<ArticleIndex meta={meta} h1={index.h1} intro={index.intro} list={articles} />

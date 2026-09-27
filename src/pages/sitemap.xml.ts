@@ -1,9 +1,9 @@
 import type { APIRoute } from 'astro';
-import { pages } from '@/lib/pages';
+import { sitemapPages } from '@/lib/pages';
 import { canonicalUrl } from '@/lib/seo';
 
 export const GET: APIRoute = () => {
-  const urls = pages
+  const urls = sitemapPages
     .map(
       (page) =>
         `  <url>\n    <loc>${canonicalUrl(page)}</loc>\n    <lastmod>${page.lastModified}</lastmod>\n  </url>`,

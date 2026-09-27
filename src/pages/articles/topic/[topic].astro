@@ -1,0 +1,30 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ArticleIndex from '@/layouts/ArticleIndex.astro';
+import { withTopic } from '@/lib/articles';
+import { topicPages } from '@/lib/pages';
+import { articles } from '@content/articles';
+import type { PageMeta, Topic } from '@content/types';
+import { topics } from '@content/writing';
+
+export const getStaticPaths = (() =>
+  topicPages.map(({ topic, meta }) => ({
+    params: { topic },
+    props: { topic, meta },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  topic: Topic;
+  meta: PageMeta;
+}
+
+const { topic, meta } = Astro.props;
+---
+
+<ArticleIndex
+  meta={meta}
+  h1={topics[topic].h1}
+  intro={topics[topic].description}
+  list={withTopic(articles, topic)}
+  topic={topic}
+/>

@@ -1,5 +1,6 @@
+import { plain } from './rich';
 import { site } from '@content/site';
-import type { ISODate, PageMeta } from '@content/types';
+import type { ISODate, PageMeta, Rich } from '@content/types';
 
 const ORG_ID = `${site.url}/#organization`;
 const SITE_ID = `${site.url}/#website`;
@@ -8,7 +9,10 @@ export const absoluteUrl = (path: string) => new URL(path, site.url).href;
 
 export const canonicalUrl = (meta: PageMeta) => absoluteUrl(meta.path === '/' ? '/' : meta.path);
 
-/** "/" becomes "home", "/e-invoicing" becomes "e-invoicing". Used for OG image file names. */
+/**
+ * "/" becomes "home", "/e-invoicing" becomes "e-invoicing", "/articles/x" becomes "articles/x".
+ * Used for OG image file names.
+ */
 export const slugOf = (meta: PageMeta) => (meta.path === '/' ? 'home' : meta.path.slice(1));
 
 export function organization() {
@@ -41,7 +45,24 @@ export function website() {
   };
 }
 
-export function article(meta: PageMeta, headline: string, published: ISODate) {
+/** The founder, as the named author of an article. Search engines weigh a named author. */
+export function founder() {
+  return { '@type': 'Person', name: site.founder, url: absoluteUrl('/about') };
+}
+
+interface ArticleOptions {
+  /** A Person node. Without one, the organization is the author, as on the pillar pages. */
+  author?: object;
+  keywords?: string[];
+  wordCount?: number;
+}
+
+export function article(
+  meta: PageMeta,
+  headline: string,
+  published: ISODate,
+  { author = { '@id': ORG_ID }, keywords, wordCount }: ArticleOptions = {},
+) {
   return {
     '@type': 'Article',
     '@id': `${canonicalUrl(meta)}#article`,
@@ -52,9 +73,37 @@ export function article(meta: PageMeta, headline: string, published: ISODate) {
     dateModified: meta.lastModified,
     inLanguage: 'en',
     mainEntityOfPage: canonicalUrl(meta),
-    author: { '@id': ORG_ID },
+    author,
     publisher: { '@id': ORG_ID },
     isPartOf: { '@id': SITE_ID },
+    ...(keywords?.length ? { keywords: keywords.join(', ') } : {}),
+    ...(wordCount ? { wordCount } : {}),
+  };
+}
+
+/** The last crumb may have no path: it is the page itself, and Google takes the page's URL. */
+export function breadcrumbList(crumbs: { name: string; path?: string }[]) {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      ...(crumb.path ? { item: absoluteUrl(crumb.path) } : {}),
+    })),
+  };
+}
+
+/** The answers are the visible answers, as plain text. */
+export function faqPage(meta: PageMeta, faq: { q: string; a: Rich }[]) {
+  return {
+    '@type': 'FAQPage',
+    '@id': `${canonicalUrl(meta)}#faq`,
+    mainEntity: faq.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: plain(a) },
+    })),
   };
 }
 

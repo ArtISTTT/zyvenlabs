@@ -15,10 +15,12 @@
     "format": "prettier --write .",
     "typecheck": "astro check --minimumSeverity warning && tsc --noEmit",
     "test": "vitest run",
+    "test:built": "vitest run --config vitest.built.config.ts",
     "size": "node scripts/bundle-size.mjs",
     "lhci": "lhci autorun",
     "astro": "astro",
     "shots": "node scripts/screenshots.mjs",
+    "syndicate": "node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/syndicate.mjs",
     "deploy": "bash deploy/deploy.sh"
   },
   "dependencies": {

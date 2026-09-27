@@ -1,0 +1,48 @@
+---
+import { articles } from '@content/articles';
+import { writing } from '@content/home';
+
+// The three newest, title and one line each. The section is left out until there is an article.
+const latest = articles.slice(0, 3);
+---
+
+{latest.length > 0 && (
+  <section id="writing" class="wrap section-gap" aria-labelledby="writing-title">
+    <div class="grid-page">
+      <h2 id="writing-title" class="t-h2 col-margin">
+        {writing.title}
+      </h2>
+      <div class="col-text mt-8 lg:mt-0">
+        <ul class="latest">
+          {latest.map((article) => (
+            <li>
+              <a href={article.meta.path} class="t-lead">
+                {article.h1}
+              </a>
+              <p class="measure mt-2 text-graphite">{article.meta.description}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-8">
+          <a href={writing.link.href}>{writing.link.text}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .latest {
+    max-width: 46rem;
+  }
+
+  .latest li {
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .latest li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+</style>

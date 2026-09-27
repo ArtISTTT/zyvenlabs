@@ -7,7 +7,7 @@ export const meta: PageMeta = {
   description:
     'Zyven Labs builds tooling for product companies facing the EU Cyber Resilience Act and mandatory B2B e-invoicing, and talks to them before writing code.',
   ogTitle: 'New EU rules just landed on small product companies.',
-  lastModified: '2026-09-17',
+  lastModified: '2026-09-27',
 };
 
 export const hero = {
@@ -75,6 +75,12 @@ export const howWeWork = {
     'Everyone who talks to us gets the summary of what we heard from everyone else.',
     'If enough people say the same thing hurts, we build that. If they don’t, we don’t.',
   ],
+};
+
+/** The three newest articles, title and description, between "How we work" and "About". */
+export const writing = {
+  title: 'What we’re writing',
+  link: { text: 'All articles', href: '/articles' },
 };
 
 const founders = site.cofounderFirstName

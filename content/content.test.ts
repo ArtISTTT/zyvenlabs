@@ -6,8 +6,18 @@ import { meta as homeMeta } from './home';
 import { meta as notFoundMeta } from './not-found';
 import { results } from './scope';
 import { events, lanes, range } from './timeline';
+import { meta as articlesMeta, topicMeta, topicOrder } from './writing';
 
-const pages = [homeMeta, cra.meta, eInvoicing.meta, aboutMeta, notFoundMeta];
+// Articles have their own limits and checks, in articles/articles.test.ts.
+const pages = [
+  homeMeta,
+  cra.meta,
+  eInvoicing.meta,
+  articlesMeta,
+  ...topicOrder.map(topicMeta),
+  aboutMeta,
+  notFoundMeta,
+];
 
 describe('page metadata', () => {
   it.each(pages)('$path has a title under 60 characters', (meta) => {
@@ -44,7 +54,7 @@ describe('timeline events', () => {
 
 describe('long-form pages', () => {
   it.each([cra, eInvoicing])('$meta.path asks exactly three questions', (page) => {
-    expect(page.questions.items).toHaveLength(3);
+    expect(page.questions?.items).toHaveLength(3);
   });
 
   it.each([cra, eInvoicing])('$meta.path has unique section ids', (page) => {

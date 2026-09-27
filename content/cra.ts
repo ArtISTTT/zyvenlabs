@@ -237,4 +237,5 @@ export const cra: Longform = {
     { text: 'What we’re learning about e-invoicing', href: '/e-invoicing' },
     { text: 'Are you in scope?', href: '/#in-scope' },
   ],
+  furtherReading: ['cra', 'sbom', 'vex', 'reporting'],
 };

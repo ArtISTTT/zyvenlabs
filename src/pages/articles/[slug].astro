@@ -1,0 +1,21 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ArticleLayout from '@/layouts/Article.astro';
+import { allArticles, articles } from '@content/articles';
+import type { Article } from '@content/types';
+
+// Drafts are built by the dev server only, so they can be read before they are published.
+export const getStaticPaths = (() =>
+  (import.meta.env.DEV ? allArticles : articles).map((article) => ({
+    params: { slug: article.slug },
+    props: { article },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  article: Article;
+}
+
+const { article } = Astro.props;
+---
+
+<ArticleLayout post={article} />

@@ -1,7 +1,7 @@
 /**
  * Inline markup for copy in `content/`. Build-time only; nothing here ships to the browser.
  *
- *   [text](/url)      link
+ *   [text](/url)      link; links that leave the site get rel="noopener", nothing else
  *   *text*            emphasis
  *   `text`            code
  *   {verify: note}    becomes <!-- verify: note --> so unchecked claims can be grepped in the build
@@ -28,7 +28,7 @@ const MONTH =
 const DATE = new RegExp(`\\b(?:(\\d{1,2}) )?(${MONTH}) (\\d{4})\\b`, 'g');
 const TOKEN = /\{verify(?::\s*([^}]*))?\}|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)|\*([^*]+)\*/g;
 
-const escapeHtml = (s: string) =>
+export const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const pad = (n: number | string) => String(n).padStart(2, '0');
@@ -44,18 +44,33 @@ function wrapDates(escaped: string): string {
 
 const text = (s: string) => wrapDates(escapeHtml(s));
 
+export const isExternal = (href: string) => /^https?:\/\//.test(href);
+
 export function rich(source: string): string {
   let html = '';
   let last = 0;
   for (const match of source.matchAll(TOKEN)) {
     const [whole, note, code, linkText, href, em] = match;
     html += text(source.slice(last, match.index));
-    if (code !== undefined) html += `<code>${escapeHtml(code)}</code>`;
+    // Long identifiers (`vulnerable_code_not_in_execute_path`) may wrap after an underscore.
+    if (code !== undefined) html += `<code>${escapeHtml(code).replace(/_/g, '_<wbr>')}</code>`;
     else if (linkText !== undefined && href !== undefined)
-      html += `<a href="${escapeHtml(href)}">${rich(linkText)}</a>`;
+      html += `<a href="${escapeHtml(href)}"${isExternal(href) ? ' rel="noopener"' : ''}>${rich(linkText)}</a>`;
     else if (em !== undefined) html += `<em>${rich(em)}</em>`;
     else html += `<!-- verify${note ? `: ${note.replace(/--+/g, '-').trim()}` : ''} -->`;
     last = match.index + whole.length;
   }
   return html + text(source.slice(last));
+}
+
+/**
+ * The words a reader sees, without markup and without verify notes. For word counts, structured
+ * data and CSV, where HTML has no place.
+ */
+export function plain(source: string): string {
+  return source.replace(
+    TOKEN,
+    (_whole, _note, code?: string, linkText?: string, _href?: string, em?: string) =>
+      code ?? (linkText !== undefined ? plain(linkText) : em !== undefined ? plain(em) : ''),
+  );
 }

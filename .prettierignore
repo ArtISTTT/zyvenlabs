@@ -8,3 +8,4 @@ src/assets
 PROMPT.md
 PROMPT-*.md
 .claude
+docs/syndication/*.devto.md

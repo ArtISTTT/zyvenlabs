@@ -1,0 +1,56 @@
+# Synthetic fixture shaped after zspdx/writer.py in Zephyr v3.7.0. Not real west spdx output.
+SPDXVersion: SPDX-2.3
+DataLicense: CC0-1.0
+SPDXID: SPDXRef-DOCUMENT
+DocumentName: zephyr-sources
+DocumentNamespace: http://spdx.org/spdxdocs/zephyr-fixture/zephyr-sources
+Creator: Tool: Zephyr SPDX builder
+Created: 2026-09-27T10:00:00Z
+
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-zephyr-sources
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-mbedtls-sources
+
+##### Package: zephyr-sources
+
+PackageName: zephyr-sources
+SPDXID: SPDXRef-zephyr-sources
+PackageLicenseConcluded: Apache-2.0
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: SOURCE
+PackageDownloadLocation: git+https://github.com/zephyrproject-rtos/zephyr@0a1b2c3d4e5f60718293a4b5c6d7e8f901234567
+PackageVersion: 3.7.0
+ExternalRef: PACKAGE_MANAGER purl pkg:github.com/zephyrproject-rtos/zephyr@v3.7.0
+ExternalRef: SECURITY cpe23Type cpe:2.3:o:zephyrproject:zephyr:3.7.0:-:*:*:*:*:*:*
+PackageLicenseInfoFromFiles: Apache-2.0
+FilesAnalyzed: true
+PackageVerificationCode: 0fd46f309286cac466c1261f3f454b58856bb30c
+
+FileName: ./kernel/sched.c
+SPDXID: SPDXRef-File-sched.c
+FileChecksum: SHA1: 928bf5d643edd10686d2ef0b60ab33a82b85519c
+LicenseConcluded: Apache-2.0
+LicenseInfoInFile: Apache-2.0
+FileCopyrightText: NOASSERTION
+
+##### Package: mbedtls-sources
+
+PackageName: mbedtls-sources
+SPDXID: SPDXRef-mbedtls-sources
+PackageLicenseConcluded: Apache-2.0
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: SOURCE
+PackageDownloadLocation: git+https://github.com/zephyrproject-rtos/mbedtls@a3e190fe0f58b4c07a5ab79d3a0b1b8c9d2e1f3a
+PackageVersion: a3e190fe0f58b4c07a5ab79d3a0b1b8c9d2e1f3a
+PackageLicenseInfoFromFiles: Apache-2.0
+FilesAnalyzed: true
+PackageVerificationCode: 200fb6da0eb9e5a9c2e5c9687e4bd76d7025cfdb
+
+FileName: ./library/ssl_msg.c
+SPDXID: SPDXRef-File-ssl-msg.c
+FileChecksum: SHA1: 19d25d9252b0f5f5a2c36ed14fb1d1efa739e569
+LicenseConcluded: Apache-2.0
+LicenseInfoInFile: Apache-2.0
+FileCopyrightText: NOASSERTION
+

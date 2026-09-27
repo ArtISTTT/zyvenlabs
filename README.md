@@ -1,6 +1,7 @@
 # zyvenlabs.com
 
-The public website of Zyven Labs LLC. Five static pages: `/`, `/cra`, `/e-invoicing`, `/about` and a 404.
+The public website of Zyven Labs LLC. Static pages: `/`, `/cra`, `/e-invoicing`, `/about`, a 404,
+and the articles section: `/articles`, one page per article, a page per topic, and an RSS feed.
 
 Built with [Astro](https://astro.build) 7, TypeScript and Tailwind CSS v4. There is no UI framework
 at runtime: the home page ships under 4 kB of JavaScript (gzipped), the other pages about 1 kB.
@@ -26,13 +27,18 @@ npm run dev        # http://localhost:4321
 | `npm run format`        | Prettier write                                                      |
 | `npm run typecheck`     | `astro check` and `tsc --noEmit`, strictest settings                |
 | `npm test`              | Vitest: date math, timeline geometry, inline markup, content limits |
-| `npm run size`          | JavaScript per page, gzipped. Fails if the home page exceeds 120 kB |
+| `npm run test:built`    | Vitest on the built `out/`: heading order, links, structured data   |
+| `npm run size`          | JavaScript per page, gzipped. Fails if any page exceeds 120 kB      |
 | `npm run deploy`        | Build and publish to the server, then smoke-test the live site      |
-| `npm run lhci`          | Lighthouse CI, mobile, on `/`, `/cra`, `/e-invoicing`. Needs Chrome |
+| `npm run lhci`          | Lighthouse CI, mobile, on the URLs in `lighthouserc.json`. Chrome   |
 | `npm run shots visuals` | Screenshots of the built site into `docs/`, using the local Chrome  |
+| `npm run syndicate`     | `-- <slug>`: the dev.to copy of an article into `docs/syndication/` |
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, build, the size budget and Lighthouse
-on every push. Lighthouse fails the build below 95 in any category, above 1.8 s LCP or above 0.02 CLS.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, build, the built-page tests, the size
+budget and Lighthouse on every push. Lighthouse runs on `/`, `/cra`, `/e-invoicing`, `/articles` and
+one article, and fails the build below 95 in any category, above 1.8 s LCP or above 0.02 CLS. If
+the article in `lighthouserc.json` is ever renamed or unpublished, `npm run test:built` says so
+before Lighthouse does.
 
 ## Build
 
@@ -121,13 +127,17 @@ All copy is in `content/`, as typed TypeScript objects. There is no CMS.
 | `content/cra.ts`         | The `/cra` page                                                              |
 | `content/e-invoicing.ts` | The `/e-invoicing` page                                                      |
 | `content/about.ts`       | The `/about` page                                                            |
+| `content/writing.ts`     | `/articles`, the topic pages, and the lines every article page shares        |
+| `content/articles/`      | One module per article, listed in `content/articles/index.ts`                |
 | `content/not-found.ts`   | The 404 page                                                                 |
 | `content/types.ts`       | Shared types                                                                 |
 
 `npm test` checks that every title is under 60 characters, every description under 155, that all
 eight in-scope outcomes exist, that timeline events sit inside the range, and that the copy keeps to
 the voice rules (`content/voice.test.ts`): the site speaks as a company with a founder, never states
-a headcount, and never mentions the framework or a version.
+a headcount, never mentions the framework or a version, uses no marketing adjectives, and does not
+name the product until the Stage 2 go-ahead (PROMPT-04; delete that rule then). Drafts are checked
+too.
 
 **The co-founder's name.** Set `cofounderFirstName` in `content/site.ts`. While it is `null`, the site names
 the founder only. When set, it appears in the About copy, the company facts and `humans.txt`. If the
@@ -146,6 +156,30 @@ what was checked against which primary source, and when.
 Dates of record: bump `lastModified` in a page's `meta` when its copy changes. It feeds
 `sitemap.xml` and the Article structured data.
 
+## How to add an article
+
+1. Copy an existing module in `content/articles/` to `<slug>.ts`. The slug is the file name and the
+   URL: `/articles/<slug>`.
+2. Add it to the list in `content/articles/index.ts`. The test fails if a file is missing there.
+3. Write it. The blocks are the long-form ones plus `code` (a command or a file), `output` (what the
+   command before it printed) and `table`. A table with an `id` can also be offered as a CSV: add
+   `{ name: 'x.csv', table: '<id>' }` to `files`, and it is served at `/articles/<slug>/x.csv`,
+   generated from the same rows as the page.
+4. Set `readingMinutes`, run `npm test`, and correct it to what the test says (words / 220, within a
+   minute). The same run checks the rest of the brief's rules: title of 60 characters at most and
+   the H1 equal to it, description of 155 at most, at least one source, two related links that
+   exist, one link to `/cra` on "Cyber Resilience Act" in the first third, a link to the regulation's
+   text on EUR-Lex, and "What you have now" as the last section of a how-to.
+5. `draft: true` keeps it off the site, the feed and the sitemap. `npm run dev` still shows drafts,
+   at their URL, so they can be read before they go out. Delete the line to publish.
+
+On publishing, nothing else needs touching: the index, the topic pages, the home page section, the
+feed, the sitemap, the OG image and "Further reading" on `/cra` (from two articles up) all follow
+from the module. When a revision is material, set `updated` and make `meta.lastModified` the same
+date; the page shows "Updated" and the sitemap carries it.
+
+Titles: the `<title>` of an article is its title plus " — Zyven Labs", and the H1 is the title alone.
+
 ## How to add a timeline event
 
 1. Open `content/timeline.ts`.
@@ -161,6 +195,23 @@ three events before its trace runs out of headroom: see `BASELINE` and `STEP` in
 
 "Today" is the calendar date in Brussels. It is computed at build time and corrected in the browser,
 so a build that is a week old still shows the right day count.
+
+## Search
+
+Google Search Console and Bing Webmaster Tools are not registered yet. Once they are, submit
+`https://zyvenlabs.com/sitemap.xml` in both, and put the verification tokens here and in
+`content/site.ts` under `searchVerification` (the `content` value of the `<meta>` tag each one
+gives you). `Base.astro` emits a tag for every value that is set.
+
+| Service               | Verification token | Registered | Sitemap submitted |
+| --------------------- | ------------------ | ---------- | ----------------- |
+| Google Search Console | not yet            | no         | no                |
+| Bing Webmaster Tools  | not yet            | no         | no                |
+
+Monthly numbers go in `docs/search.md`, and every placement outside the site in `docs/placements.md`.
+
+`hreflang` is prepared but unused: a page gains `<link rel="alternate" hreflang>` pairs as soon as its
+`meta.translations` names a translation, e.g. `{ de: '/de/cra' }`.
 
 ## Where design tokens live
 
@@ -220,13 +271,20 @@ src/
   assets/og-fonts/    static font instances for build-time OG images (not shipped)
   components/         one .astro file per section
   illustrations/      the line drawings, as components (rules in DESIGN.md, "Drawings")
-  layouts/            Base (head, header, footer), Longform (/cra, /e-invoicing)
+  layouts/            Base (head, header, footer), Longform (/cra, /e-invoicing, articles),
+                      ArticleIndex (/articles, topic pages)
   lib/                pure, tested logic: dates, status, timeline and drawing geometry, markup, SEO
   pages/              routes, plus endpoints for sitemap, robots, humans.txt, icons, OG images
   scripts/            browser scripts: theme, header, copy, draw-in, status, timeline, scope
   styles/             tokens.css, global.css, font-fallbacks.css (generated)
 scripts/              build-fonts.py, postbuild.mjs, bundle-size.mjs, screenshots.mjs
+tests/built/          tests that read the built site in out/ (npm run test:built)
+tools/                zephyr-sbom-enrich, the script behind the Zephyr SBOM article (Python, MIT),
+                      here until it has its own public repository
 deploy/               deploy.sh, and server/: Caddyfile, setup.sh, release scripts, deploy keys (public)
 docs/source-check.md  what was verified against which official source
+docs/placements.md    where articles appeared outside the site
+docs/search.md        monthly search numbers
+docs/syndication/     copies of articles for dev.to and the like, with canonicals
 DESIGN.md             the design system and its rules
 ```

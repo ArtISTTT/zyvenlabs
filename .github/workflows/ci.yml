@@ -30,13 +30,19 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: zephyr-sbom-enrich tests (Python, standard library only)
+        run: python3 -m unittest discover -s tools/zephyr-sbom-enrich/tests
+
       - name: Build
         run: npm run build
 
-      - name: JavaScript budget (120 kB gzip on the home page)
+      - name: Built pages (heading order, links, structured data, sitemap, feed)
+        run: npm run test:built
+
+      - name: JavaScript budget (120 kB gzip on every page it lists)
         run: npm run size
 
-      - name: Lighthouse CI (mobile, all categories at 95 or above)
+      - name: Lighthouse CI (mobile, all categories at 95 or above, articles included)
         run: npm run lhci
 
       - name: Hand the built site to the deploy job

@@ -1,0 +1,182 @@
+/*
+ * Long-form prose: the pillar pages (/cra, /e-invoicing) and the articles. Paragraphs, lists,
+ * the drop cap, figures, code and tables. Everything is under `.prose`; the layouts add their own
+ * structure around it. Imported by src/layouts/Longform.astro and src/layouts/Article.astro.
+ */
+.prose {
+  max-width: var(--measure-long);
+  line-height: 1.65;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose dl {
+  margin-top: 1.15em;
+}
+
+.prose h2 {
+  margin-top: 2.6em;
+  font-size: var(--step-2);
+  line-height: 1.15;
+  scroll-margin-top: calc(var(--header-h) + 1.5rem);
+}
+
+.prose h3 {
+  margin-top: 1.9em;
+  font-size: var(--step-1);
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li + li {
+  margin-top: 0.5em;
+}
+
+.prose li::marker {
+  color: var(--graphite);
+}
+
+.prose dl {
+  display: grid;
+  gap: 0.9em;
+}
+
+.prose em {
+  font-style: italic;
+}
+
+/* Drop cap in the display serif. `initial-letter` where it exists, a float elsewhere. */
+.lead::first-letter {
+  float: left;
+  margin: 0.06em 0.1em 0 0;
+  font-family: var(--font-display);
+  font-size: 3.55em;
+  line-height: 0.82;
+}
+
+@supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
+  .lead::first-letter {
+    float: none;
+    margin: 0 0.12em 0 0;
+    font-size: inherit;
+    line-height: inherit;
+    -webkit-initial-letter: 3;
+    initial-letter: 3;
+  }
+}
+
+.prose .longform-figure {
+  max-width: 34rem;
+  margin-block: 2.75em 2.25em;
+}
+
+.prose .myth h3 {
+  font-style: italic;
+}
+
+.prose .myth p {
+  margin-top: 0.5em;
+}
+
+/*
+ * Code. A command in one block, what it printed in the next. No syntax colors: the mono and a
+ * rule at the left edge are enough. Output hangs off a dashed rule, the drawings' sign for
+ * something derived.
+ */
+.prose figure.code {
+  margin-top: 1.5em;
+}
+
+.prose figure.code + figure.output {
+  margin-top: 0.6em;
+}
+
+.prose figure.code figcaption {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--graphite);
+}
+
+.prose pre {
+  margin-top: 0.35rem;
+  padding: 0.75rem 0 0.75rem 1rem;
+  overflow-x: auto;
+  border-left: 1.25px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  line-height: 1.65;
+  letter-spacing: -0.01em;
+  white-space: pre;
+  tab-size: 2;
+}
+
+.prose figure.output pre {
+  border-left: 1.25px dashed var(--graphite);
+}
+
+.prose pre code {
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+
+/* Tables: hairlines between rows, headings in small caps, sideways scroll on a phone. */
+.prose figure.table {
+  margin-block: 2.25em 2em;
+  scroll-margin-top: calc(var(--header-h) + 1.5rem);
+}
+
+.prose figure.table figcaption {
+  margin-bottom: 0.9rem;
+  font-size: var(--step--1);
+  line-height: 1.5;
+  color: var(--graphite);
+}
+
+.prose .table-scroll {
+  overflow-x: auto;
+}
+
+.prose table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 0.7rem 1.25rem 0.7rem 0;
+  border-top: 1px solid var(--rule);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose tbody th {
+  min-width: 10rem;
+}
+
+.prose thead th {
+  padding-top: 0;
+  border-top: 0;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.03em;
+  color: var(--graphite);
+}

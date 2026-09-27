@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rich } from './rich';
+import { plain, rich } from './rich';
 
 describe('rich', () => {
   it('escapes HTML in plain text', () => {
@@ -36,7 +36,7 @@ describe('rich', () => {
 
   it('does not touch dates inside link targets', () => {
     expect(rich('[text](https://example.org/1-january-2027/)')).toBe(
-      '<a href="https://example.org/1-january-2027/">text</a>',
+      '<a href="https://example.org/1-january-2027/" rel="noopener">text</a>',
     );
   });
 
@@ -58,5 +58,35 @@ describe('rich', () => {
 
   it('renders inline code', () => {
     expect(rich('the `<time>` element')).toBe('the <code>&lt;time&gt;</code> element');
+  });
+
+  it('lets a long identifier in code wrap after its underscores', () => {
+    expect(rich('`not_affected`')).toBe('<code>not_<wbr>affected</code>');
+  });
+
+  it('marks links that leave the site with rel="noopener" and nothing else', () => {
+    expect(rich('[text](https://eur-lex.europa.eu/)')).toBe(
+      '<a href="https://eur-lex.europa.eu/" rel="noopener">text</a>',
+    );
+    expect(rich('[text](/cra)')).toBe('<a href="/cra">text</a>');
+    expect(rich('[text](mailto:a@b.c)')).toBe('<a href="mailto:a@b.c">text</a>');
+  });
+});
+
+describe('plain', () => {
+  it('keeps link text, emphasis and code, and drops the markup', () => {
+    expect(plain('See [the *CRA* page](/cra) and `west spdx`, *now*.')).toBe(
+      'See the CRA page and west spdx, now.',
+    );
+  });
+
+  it('drops verify notes entirely', () => {
+    expect(plain('Fines reach EUR 15 million.{verify: Art. 64}')).toBe(
+      'Fines reach EUR 15 million.',
+    );
+  });
+
+  it('leaves plain text alone, dates included', () => {
+    expect(plain('Since 11 September 2026, a < b')).toBe('Since 11 September 2026, a < b');
   });
 });

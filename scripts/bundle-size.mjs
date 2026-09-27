@@ -1,12 +1,23 @@
-// Reports the JavaScript a page ships, gzipped, and fails if the home page exceeds the budget.
-// Counts external scripts and inline scripts; JSON-LD is data and is not counted.
-import { readFile } from 'node:fs/promises';
+// Reports the JavaScript each page ships, gzipped, and fails if any of them exceeds the budget.
+// Counts external scripts and inline scripts; JSON-LD is data and is not counted. The pages are the
+// top-level ones plus every article that was built.
+import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const OUT = path.resolve('out');
 const BUDGET_KB = 120;
-const PAGES = ['index.html', 'cra.html', 'e-invoicing.html', 'about.html'];
+const ARTICLES = (await readdir(path.join(OUT, 'articles')))
+  .filter((name) => name.endsWith('.html'))
+  .map((name) => `articles/${name}`);
+const PAGES = [
+  'index.html',
+  'cra.html',
+  'e-invoicing.html',
+  'articles.html',
+  ...ARTICLES,
+  'about.html',
+];
 
 const kb = (bytes) => (bytes / 1024).toFixed(2).padStart(7) + ' kB';
 let failed = false;
@@ -44,10 +55,13 @@ for (const page of PAGES) {
   console.log(`\n/${page === 'index.html' ? '' : page.replace('.html', '')}`);
   for (const [name, r, g] of rows) console.log(`  ${kb(g)} gzip ${kb(r)} raw  ${name}`);
   console.log(`  ${kb(gz)} gzip ${kb(raw)} raw  TOTAL (budget ${BUDGET_KB} kB gzip)`);
-  if (page === 'index.html' && gz / 1024 > BUDGET_KB) failed = true;
+  if (gz / 1024 > BUDGET_KB) {
+    console.error(`  over the ${BUDGET_KB} kB budget`);
+    failed = true;
+  }
 }
 
 if (failed) {
-  console.error(`\nHome page JavaScript is over the ${BUDGET_KB} kB budget.`);
+  console.error(`\nJavaScript is over the ${BUDGET_KB} kB budget on at least one page.`);
   process.exit(1);
 }
