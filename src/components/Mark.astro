@@ -1,0 +1,42 @@
+---
+/**
+ * The Zyven Labs mark, from the brand kit (zyven-mark-bold.svg). The dark strokes follow the text
+ * color, the teal one follows --mark-accent, so the mark switches with the theme.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg
+  class:list={['logo-mark', className]}
+  viewBox="0 0 205 193"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path fill="currentColor" d="M104,9.5 H194.5 V31 L156,92 H130 L176,30.5 H104 Z"></path>
+  <path fill="currentColor" d="M50,92 H76 L31.5,161.5 H105 V182.5 H9.5 V156 Z"></path>
+  <path
+    fill="none"
+    stroke="currentColor"
+    stroke-width="21"
+    d="M89,20 H20 V70 H104 A15,15 0 0 1 119,85 V104"
+  ></path>
+  <path
+    fill="none"
+    stroke="var(--mark-accent)"
+    stroke-width="21"
+    d="M87,90 V109 A15,15 0 0 0 102,124 H184 V172 H120"
+  ></path>
+</svg>
+
+<style>
+  .logo-mark {
+    display: block;
+    flex: none;
+    height: 1.35em;
+    width: auto;
+  }
+</style>

@@ -7,6 +7,7 @@
  *   Blueprint  (dark):  white line on Prussian blue.
  * Amber is the only accent. It marks links, "in force now" and today. Nothing else.
  * In the light theme amber is 3.9:1 on paper, so it is never used as a text color.
+ * The logo mark keeps its own brand teal (--mark-accent); it is not an accent for anything else.
  */
 :root {
   color-scheme: light;
@@ -16,6 +17,7 @@
   --graphite: #475872;
   --rule: #b9c3d2;
   --amber: #b26a00;
+  --mark-accent: #34909d;
   --drafting-grid: none; /* the whiteprint paper stays plain */
   --grid-minor: color-mix(in srgb, var(--ink) 3%, transparent);
   --grid-major: color-mix(in srgb, var(--ink) 6%, transparent);
@@ -68,6 +70,7 @@
     --graphite: #a3b5cf;
     --rule: #36527a;
     --amber: #ffbf47;
+    --mark-accent: #7fd1db;
     /* V7. The drafting grid behind the content: 8 px minor, 64 px major. Blueprint theme only. */
     --drafting-grid:
       linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
@@ -85,6 +88,7 @@
   --graphite: #a3b5cf;
   --rule: #36527a;
   --amber: #ffbf47;
+  --mark-accent: #7fd1db;
   /* V7. The drafting grid behind the content: 8 px minor, 64 px major. Blueprint theme only. */
   --drafting-grid:
     linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
