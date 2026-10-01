@@ -10,7 +10,10 @@
         "http://localhost/articles.html",
         "http://localhost/articles/vex-justification-which-one.html"
       ],
-      "numberOfRuns": 3
+      "numberOfRuns": 3,
+      "settings": {
+        "blockedUrlPatterns": ["*cloudflareinsights.com*"]
+      }
     },
     "assert": {
       "assertMatrix": [

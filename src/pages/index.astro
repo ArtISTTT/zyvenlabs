@@ -9,12 +9,13 @@ import Icon from '@/components/Icon.astro';
 import FindingCard from '@/components/previews/FindingCard.astro';
 import ReviewQueue from '@/components/previews/ReviewQueue.astro';
 import VexSnippet from '@/components/previews/VexSnippet.astro';
+import { rich } from '@/lib/rich';
 import { softwareApplication } from '@/lib/seo';
 import { app, appLink } from '@content/app';
 import { articles } from '@content/articles';
 import {
-  audiences,
   detail,
+  fit,
   founderNote,
   hero,
   how,
@@ -35,7 +36,7 @@ const noise = [
   { id: 'CVE-2021-44228', pkg: 'log4j-core 2.14.1', keep: true },
   { id: 'CVE-2021-22569', pkg: 'protobuf-java 3.11.4' },
 ];
-const audienceIcons = ['cpu', 'app-window', 'handshake'] as const;
+const notYet = [...fit.no.items, app.sbomCheckEnabled ? fit.no.noSbom.check : fit.no.noSbom.mail];
 const trustIcons = ['server', 'eye-off', 'file-text'] as const;
 ---
 
@@ -213,25 +214,32 @@ const trustIcons = ['server', 'eye-off', 'file-text'] as const;
     </div>
   </section>
 
-  <section class="section" aria-labelledby="audience-title">
+  <section class="section" aria-labelledby="fit-title">
     <div class="wrap">
-      <h2 id="audience-title" class="t-h2 section-head">
-        {audiences.title}
+      <h2 id="fit-title" class="t-h2 section-head">
+        {fit.title}
       </h2>
-      <ul class="block-gap audience">
-        {audiences.cards.map((card, i) => (
-          <li class="card">
-            <Icon name={audienceIcons[i] ?? 'cpu'} class="icon" />
-            <h3 class="t-h3">{card.title}</h3>
-            <p>{card.body}</p>
-            {card.link && (
-              <p class="more">
-                <a href={card.link.href}>{card.link.text}</a>
-              </p>
-            )}
-          </li>
-        ))}
-      </ul>
+      <div class="block-gap fit">
+        <div class="fit-col yes">
+          <h3 class="t-h3">{fit.yes.title}</h3>
+          <ul>
+            {fit.yes.items.map((item) => (
+              <li set:html={rich(item)} />
+            ))}
+          </ul>
+        </div>
+        <div class="fit-col no">
+          <h3 class="t-h3">{fit.no.title}</h3>
+          <ul>
+            {notYet.map((item) => (
+              <li set:html={rich(item)} />
+            ))}
+          </ul>
+        </div>
+      </div>
+      <p class="fit-partners">
+        {fit.partners.text} <a href={fit.partners.link.href}>{fit.partners.link.text}</a>
+      </p>
     </div>
   </section>
 
@@ -849,37 +857,81 @@ const trustIcons = ['server', 'eye-off', 'file-text'] as const;
     margin-top: clamp(2rem, 4vw, 3rem);
   }
 
-  .audience {
+  /* Is it for you: two lists side by side. Fits on a surface, "not yet" quieter beside it. */
+  .fit {
     display: grid;
     gap: 1rem;
   }
 
-  .audience .card {
-    padding: 1.5rem;
+  .fit-col {
+    padding: 1.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
   }
 
-  .audience :global(.icon),
-  .trust :global(.icon) {
-    color: var(--brand);
+  .fit-col.yes {
+    border-color: color-mix(in srgb, var(--brand) 30%, var(--line));
+    background: var(--brand-tint);
   }
 
-  .audience h3 {
-    margin-top: 0.9rem;
+  .fit-col.no {
+    background: var(--subtle);
   }
 
-  .audience p {
-    margin-top: 0.4rem;
+  .fit-col ul {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 1.25rem;
+  }
+
+  .fit-col li {
+    position: relative;
+    padding-left: 1.75rem;
+  }
+
+  .no li {
     color: var(--muted);
   }
 
-  .audience .more {
-    margin-top: 1rem;
+  /* A check for "fits", a dash for "not yet": the mark carries the meaning, not colour alone. */
+  .fit-col li::before {
+    content: '';
+    position: absolute;
+    left: 0.15rem;
+  }
+
+  .yes li::before {
+    top: 0.45em;
+    width: 0.75rem;
+    height: 0.4rem;
+    border-bottom: 2px solid var(--brand);
+    border-left: 2px solid var(--brand);
+    transform: rotate(-45deg);
+  }
+
+  .no li::before {
+    top: 0.75em;
+    width: 0.7rem;
+    border-top: 2px solid var(--muted);
+  }
+
+  .fit-partners {
+    margin-top: 1.5rem;
+    color: var(--muted);
+  }
+
+  .fit-partners a {
     font-weight: 500;
   }
 
+  @media (width >= 56rem) {
+    .fit {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
+  }
+
   @media (width >= 48rem) {
-    .problem-grid,
-    .audience {
+    .problem-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }

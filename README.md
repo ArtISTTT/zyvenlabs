@@ -39,7 +39,9 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, build, the built-pa
 budget and Lighthouse on every push. Lighthouse runs on `/`, `/pricing`, `/sbom-check`, `/cra`,
 `/articles` and one article, and fails the build below 95 in any category, above 1.8 s LCP or above 0.02 CLS. If
 the article in `lighthouserc.json` is ever renamed or unpublished, `npm run test:built` says so
-before Lighthouse does.
+before Lighthouse does. The Cloudflare analytics beacon is blocked during these runs: from localhost its
+collector refuses the request (CORS), which would log a console error that production never sees.
+`/sbom-check` is exempt from the SEO score while it is `noindex` (the free check is still switched off).
 
 ## Build
 

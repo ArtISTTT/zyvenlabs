@@ -111,23 +111,40 @@ export const includedSection = {
   intro: 'In every plan, from the first day of the trial.',
 };
 
-export const audiences = {
-  title: 'Who it’s for',
-  cards: [
-    {
-      title: 'Hardware and IoT makers',
-      body: 'Firmware on FreeRTOS, Zephyr, embedded Linux and vendor SDKs, where one vulnerable library ships in every device.',
+/**
+ * Who it fits, and who it doesn't fit yet. Each line is a situation a reader can check against
+ * their own, so the wrong visitors qualify themselves out before the trial. The "not yet" list
+ * names real limits of the product today; drop a line when the limit goes away.
+ */
+export const fit = {
+  title: 'Is it for you?',
+  yes: {
+    title: 'Zyven Watch fits if…',
+    items: [
+      'You sell a product with software inside in the EU: firmware, a desktop app, a plug-in, a self-hosted server.',
+      'You can export an SBOM for each release, in CycloneDX or SPDX, or you’re ready to start.',
+      'Someone on your team already reads CVE lists and spends hours proving most of them don’t apply.',
+      'Your OEMs or customers ask “are we affected?”, and today you answer by email.',
+      'You want every decision explained, and the power to override it.',
+    ],
+  },
+  no: {
+    title: 'Probably not yet if…',
+    items: [
+      'You only sell SaaS with nothing installed. The CRA most likely doesn’t cover you; NIS2 might.',
+      'You need reports filed with ENISA for you. Their platform has no API, so you file them yourself.',
+      'You need CSAF VEX today. CycloneDX works now; CSAF is in development.',
+    ],
+    /** The last line depends on whether the free SBOM check is live. */
+    noSbom: {
+      check: 'Nobody can produce an SBOM yet. [Start with a free check](/sbom-check).',
+      mail: `Nobody can produce an SBOM yet. [Write to us](mailto:${site.email}?subject=SBOM) and we’ll help you get the first one.`,
     },
-    {
-      title: 'Software vendors',
-      body: 'Desktop applications, plug-ins, self-hosted products, and the cloud backends they depend on, sold in the EU.',
-    },
-    {
-      title: 'CRA consultants and firmware studios',
-      body: 'Keep your clients’ vulnerability handling running after the project ends, and earn a share of what they pay.',
-      link: { text: 'Partner with us', href: '/partners' },
-    },
-  ],
+  },
+  partners: {
+    text: 'Consultant or firmware studio? Bring your clients and earn a share of what they pay.',
+    link: { text: 'Partner with us', href: '/partners' },
+  },
 };
 
 export const trust = {

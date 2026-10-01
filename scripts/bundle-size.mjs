@@ -1,6 +1,6 @@
 // Reports the JavaScript each page ships, gzipped, and fails if any of them exceeds the budget.
-// Counts external scripts and inline scripts; JSON-LD is data and is not counted. The pages are the
-// top-level ones plus every article that was built.
+// Counts the site's own script files and inline scripts; third-party scripts are listed only, and
+// JSON-LD is data and is not counted. The pages are the top-level ones plus every article built.
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -29,7 +29,14 @@ for (const page of PAGES) {
   const html = await readFile(path.join(OUT, page), 'utf8');
   const rows = [];
 
+  const external = [];
   for (const [, src] of html.matchAll(/<script[^>]*\bsrc="([^"]+)"[^>]*>/g)) {
+    // Third-party scripts (the Cloudflare analytics beacon) are not in out/. They are listed, not
+    // counted: their size is not ours to control, and CI should not depend on fetching them.
+    if (/^https?:\/\//.test(src)) {
+      external.push(src);
+      continue;
+    }
     const file = await readFile(path.join(OUT, src));
     rows.push([src, file.length, gzipSync(file).length]);
   }
@@ -57,6 +64,7 @@ for (const page of PAGES) {
   const gz = rows.reduce((sum, r) => sum + r[2], 0);
   console.log(`\n/${page === 'index.html' ? '' : page.replace('.html', '')}`);
   for (const [name, r, g] of rows) console.log(`  ${kb(g)} gzip ${kb(r)} raw  ${name}`);
+  for (const src of external) console.log(`  ${'external, not counted'.padStart(26)}  ${src}`);
   console.log(`  ${kb(gz)} gzip ${kb(raw)} raw  TOTAL (budget ${BUDGET_KB} kB gzip)`);
   if (gz / 1024 > BUDGET_KB) {
     console.error(`  over the ${BUDGET_KB} kB budget`);
