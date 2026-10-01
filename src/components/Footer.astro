@@ -1,46 +1,164 @@
 ---
-import { footer } from '@content/site';
+import Mark from './Mark.astro';
+import { app } from '@content/app';
+import { footer, site } from '@content/site';
+
+const columns = [
+  ...footer.columns.map((column) => ({
+    title: column.title,
+    links: column.links
+      .filter((link) => !('flag' in link) || app.sbomCheckEnabled)
+      .map((link) => ({ ...link, external: false })),
+  })),
+  {
+    title: 'Legal',
+    links: [
+      { label: 'Privacy', href: app.legal.privacy },
+      { label: 'Terms', href: app.legal.terms },
+      { label: 'Imprint', href: app.legal.imprint },
+      { label: 'Cookies', href: app.legal.cookies },
+      { label: 'DPA', href: app.legal.dpa },
+      { label: 'Sub-processors', href: app.legal.subprocessors },
+    ].map((link) => ({ ...link, external: true })),
+  },
+];
 ---
 
-<footer class="section-gap border-t border-rule">
-  <div class="wrap t-small grid gap-8 py-10 text-graphite lg:grid-cols-[1fr_auto_1fr] lg:items-baseline">
-    <p>{footer.left}</p>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <a href="/" class="wordmark">
+          <Mark />
+          <span>{site.name}</span>
+        </a>
+        <p class="company">{footer.company}</p>
+        <p>
+          <a href={`mailto:${site.email}`} class="email">
+            {site.email}
+          </a>
+        </p>
+      </div>
 
-    <nav id="footer-nav" aria-label="Footer">
-      <ul class="flex flex-wrap gap-x-5 gap-y-1">
-        {footer.links.map((link) => (
-          <li>
-            <a href={link.href} class="footer-link">
-              {link.label}
-            </a>
-          </li>
+      <nav id="footer-nav" aria-label="Footer" class="columns">
+        {columns.map((column) => (
+          <div>
+            <h2 class="col-title">{column.title}</h2>
+            <ul>
+              {column.links.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    class="footer-link"
+                    rel={link.external ? 'noopener' : undefined}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
-      </ul>
-    </nav>
+      </nav>
+    </div>
 
-    <p class="js-only lg:text-right">
-      <button type="button" class="footer-link theme-text" data-theme-toggle="text">
+    <div class="bottom">
+      <p>
+        © {new Date().getFullYear()} {site.legalName}
+      </p>
+      <button type="button" class="footer-link js-only" data-theme-toggle="text">
         Switch theme
       </button>
-    </p>
+    </div>
   </div>
 </footer>
 
 <style>
+  .site-footer {
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  .top {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: 3.5rem 2.5rem;
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .wordmark :global(.logo-mark) {
+    height: 1.35em;
+  }
+
+  .company {
+    max-width: 22rem;
+    margin-top: 1rem;
+    line-height: 1.6;
+  }
+
+  .email {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding-block: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+  }
+
+  .col-title {
+    margin-bottom: 0.5rem;
+    color: var(--ink);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
   .footer-link {
     display: inline-block;
-    padding-block: 0.35rem;
+    padding-block: 0.3rem;
+    color: var(--muted);
+    font-weight: 400;
+    text-decoration: none;
+  }
+
+  .footer-link:hover {
     color: var(--ink);
   }
 
-  .theme-text {
-    text-decoration-line: underline;
-    text-decoration-color: var(--amber);
-    text-decoration-thickness: max(1.5px, 0.08em);
-    text-underline-offset: 0.24em;
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-block: 1.25rem 2rem;
+    border-top: 1px solid var(--line);
   }
 
-  .theme-text:hover {
-    text-decoration-thickness: max(3px, 0.16em);
+  @media (width >= 48rem) {
+    .columns {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 64rem) {
+    .top {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    }
   }
 </style>

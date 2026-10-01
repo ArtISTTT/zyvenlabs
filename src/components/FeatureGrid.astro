@@ -1,0 +1,60 @@
+---
+/*
+ * "What's included": a grid of short items divided by hairlines, not a wall of cards. Shipped
+ * features first, then the ones in development, each with its chip.
+ */
+import DevChip from './DevChip.astro';
+import Icon from './Icon.astro';
+import { included } from '@content/features';
+
+const items = [...included].sort((a, b) => Number(a.status === 'dev') - Number(b.status === 'dev'));
+---
+
+<ul class="features">
+  {items.map((f) => (
+    <li class:list={[f.status]}>
+      <Icon name={f.icon} class="icon" />
+      <h3 class="t-h3 title">{f.title}</h3>
+      {f.status === 'dev' && <DevChip />}
+      <p>{f.body}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+
+  li {
+    padding: 1.5rem 1.5rem 1.75rem;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  li :global(.icon) {
+    color: var(--brand);
+  }
+
+  .dev :global(.icon) {
+    color: var(--muted);
+  }
+
+  .title {
+    margin-top: 0.9rem;
+    font-size: 1.0625rem;
+  }
+
+  li :global(.chip) {
+    margin-top: 0.4rem;
+  }
+
+  p {
+    margin-top: 0.4rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+</style>

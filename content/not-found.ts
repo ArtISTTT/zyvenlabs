@@ -2,14 +2,17 @@ import type { PageMeta } from './types';
 
 export const meta: PageMeta = {
   path: '/404',
-  title: 'Nothing here · Zyven Labs',
+  title: 'Page not found — Zyven Watch',
   description: 'This page does not exist.',
-  ogTitle: 'Nothing here.',
-  lastModified: '2026-09-17',
+  ogTitle: 'Page not found.',
+  lastModified: '2026-10-01',
 };
 
 export const notFound = {
-  h1: 'Nothing here.',
-  body: 'The page you’re looking for doesn’t exist.',
-  link: { text: 'The timeline does, though.', href: '/#timeline' },
+  h1: 'Not affected: this page doesn’t exist.',
+  body: 'The address may be old, or mistyped.',
+  links: [
+    { text: 'Go to the home page', href: '/' },
+    { text: 'Read the articles', href: '/articles' },
+  ],
 };

@@ -1,8 +1,8 @@
-import { site } from './site';
 import type { Longform } from './types';
 
 /**
- * /cra. First draft, written from the facts in the brief plus the regulation text.
+ * /cra. The CRA's vulnerability-handling duties, written from the regulation text. Rewritten for the
+ * product site on 1 October 2026; the verified facts are unchanged.
  *
  * Every sentence that goes beyond the brief carries a {verify: ...} marker naming the article
  * or page it came from. Markers render as <!-- verify: ... --> comments in the built HTML, so
@@ -11,14 +11,14 @@ import type { Longform } from './types';
 export const cra: Longform = {
   meta: {
     path: '/cra',
-    title: 'The Cyber Resilience Act for small manufacturers',
+    title: 'CRA vulnerability handling and reporting, in plain terms',
     description:
-      'What the EU Cyber Resilience Act asks of small hardware and software makers: 24-hour vulnerability reporting, SBOMs, the dates, the scope and the myths.',
-    ogTitle: 'The Cyber Resilience Act for small manufacturers',
-    lastModified: '2026-09-17',
+      'The Cyber Resilience Act’s vulnerability duties: 24-hour reporting since September 2026, SBOM and vulnerability handling from December 2027, and VEX.',
+    ogTitle: 'The CRA’s vulnerability-handling duties, in plain terms',
+    lastModified: '2026-10-01',
   },
   published: '2026-09-17',
-  h1: 'The Cyber Resilience Act for small manufacturers',
+  h1: 'The CRA’s vulnerability-handling duties, in plain terms',
   lead: 'The Cyber Resilience Act (CRA) makes whoever puts a product with digital elements on the EU market responsible for its security. It covers hardware with firmware and software shipped as a product, it covers manufacturers outside the EU, and it has no exemption for small manufacturers. Two dates matter. Since 11 September 2026, manufacturers must report actively exploited vulnerabilities, with an early warning due within 24 hours through ENISA’s reporting platform. From 11 December 2027, everything else applies: an SBOM, a documented vulnerability handling process, a security update policy, technical documentation and the CE marking.',
   sections: [
     {
@@ -79,7 +79,7 @@ export const cra: Longform = {
     },
     {
       id: 'reporting',
-      heading: 'Vulnerability reporting: 24 hours, 72 hours, 14 days',
+      heading: 'Since 11 September 2026: report exploited vulnerabilities in 24 hours',
       blocks: [
         {
           type: 'p',
@@ -92,12 +92,6 @@ export const cra: Longform = {
             'Within 72 hours: a notification with the general facts and any measures taken so far.{verify: Art. 14(2)(b)}',
             'A final report, no later than 14 days after a corrective or mitigating measure is available. For a severe incident the final report is due within one month of the 72-hour notification.{verify: Art. 14(2)(c), Art. 14(4)(c)}',
           ],
-        },
-        {
-          type: 'figure',
-          name: 'clock',
-          caption:
-            'Fig. 1. The reporting clock for an actively exploited vulnerability. The 24-hour and the 72-hour deadlines both run from the moment you become aware. The 14 days run from the moment a fix or mitigation is available.{verify: Art. 14(2)(a) to (c)}',
         },
         {
           type: 'p',
@@ -115,7 +109,7 @@ export const cra: Longform = {
     },
     {
       id: 'requirements',
-      heading: 'SBOM, vulnerability handling and the rest: what applies from December 2027',
+      heading: 'From 11 December 2027: SBOM, vulnerability handling and the rest',
       blocks: [
         {
           type: 'p',
@@ -132,14 +126,44 @@ export const cra: Longform = {
           ],
         },
         {
-          type: 'figure',
-          name: 'device',
-          caption:
-            'Fig. 2. A connected product, taken apart. The firmware layers inside the microcontroller are components like any other, and the SBOM lists them. When one of them has an exploited vulnerability, the reporting clock in Fig. 1 starts.',
+          type: 'p',
+          text: 'Most products can be assessed by the manufacturer itself. Products listed as “important” or “critical”, such as password managers, VPNs, routers and operating systems, face stricter routes, in some cases with a third party.{verify: Art. 32, Annex III, Annex IV}',
+        },
+      ],
+    },
+    {
+      id: 'vex',
+      heading: 'What a VEX is, and who asks for one',
+      blocks: [
+        {
+          type: 'p',
+          text: 'A vulnerability scanner reads your SBOM and lists every published vulnerability in every component. Most of those do not affect the product: the vulnerable function is never called, the feature is compiled out, the attack needs access nobody has. A VEX (Vulnerability Exploitability eXchange) document says so, per vulnerability and per product version, in a machine-readable form: *not affected*, *affected*, *fixed* or *under investigation*, and for “not affected”, the reason.',
         },
         {
           type: 'p',
-          text: 'Most products can be assessed by the manufacturer itself. Products listed as “important” or “critical”, such as password managers, VPNs, routers and operating systems, face stricter routes, in some cases with a third party.{verify: Art. 32, Annex III, Annex IV}',
+          text: 'The CRA does not use the word VEX. What it asks for is the work behind one: you have to know which vulnerabilities in your components actually affect the product, handle them without delay, and tell users about the ones that do.{verify: Annex I Part II(2) and (4), Art. 14(8)}',
+        },
+        {
+          type: 'p',
+          text: 'The people who ask for VEX are your customers. OEMs that build your module into their product, distributors and importers who have to check your conformity, and enterprise buyers whose own scanners flag your firmware. A VEX in CycloneDX or CSAF answers them in a format their tools read, so the same question doesn’t come back with every scan.',
+        },
+        {
+          type: 'p',
+          text: 'More detail: [which VEX justification applies](/articles/vex-justification-which-one).',
+        },
+      ],
+    },
+    {
+      id: 'zyven-watch',
+      heading: 'Where Zyven Watch fits',
+      blocks: [
+        {
+          type: 'p',
+          text: 'Zyven Watch does the daily part of this. You upload an SBOM; every day it matches new advisories from OSV and the CISA Known Exploited Vulnerabilities list against your components, decides for each match whether it applies, and explains why. Decisions it is sure about are closed with a justification; the rest wait in your review queue. Known-exploited vulnerabilities are never closed automatically and get a 24-hour timer.',
+        },
+        {
+          type: 'p',
+          text: 'The result is a CycloneDX VEX per product version. CSAF VEX and drafts of the 24-hour, 72-hour and final reports are in development. Reports are filed by you, on ENISA’s platform, which has no API.',
         },
       ],
     },
@@ -194,16 +218,6 @@ export const cra: Longform = {
       ],
     },
   ],
-  questions: {
-    intro:
-      'We are asking hardware and software vendors without a compliance department how they plan to handle this. Three questions.',
-    items: [
-      'Has anyone in your company been assigned to the CRA, or is it parked until 2027?',
-      'Can you produce an SBOM for your firmware or software release today, and has any customer, distributor or insurer asked for one?',
-      'If an exploited vulnerability were reported tonight, who would file the 24-hour report to ENISA, and is that written down anywhere?',
-    ],
-    outro: `If you make a product that is in scope and can spare twenty minutes, write to [${site.email}](mailto:${site.email}). Everyone who talks to us gets the summary of what we heard from everyone else. Not sure this applies to you? [Check whether you are in scope](/#in-scope).`,
-  },
   sources: [
     {
       label: 'Cyber Resilience Act: policy page',
@@ -233,9 +247,6 @@ export const cra: Longform = {
       url: 'https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp',
     },
   ],
-  related: [
-    { text: 'What we’re learning about e-invoicing', href: '/e-invoicing' },
-    { text: 'Are you in scope?', href: '/#in-scope' },
-  ],
+  related: [],
   furtherReading: ['cra', 'sbom', 'vex', 'reporting'],
 };

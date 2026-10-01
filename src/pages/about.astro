@@ -1,103 +1,96 @@
 ---
 import Base from '@/layouts/Base.astro';
-import HowWeWork from '@/components/HowWeWork.astro';
 import EmailCopy from '@/components/EmailCopy.astro';
-import { rich } from '@/lib/rich';
+import TrialCta from '@/components/TrialCta.astro';
 import { about, meta } from '@content/about';
 import { site } from '@content/site';
 ---
 
 <Base meta={meta}>
-  <div class="wrap page-top">
-    <h1 class="title">{about.h1}</h1>
-  </div>
+  <div class="wrap page">
+    <header class="head">
+      <h1 class="t-hero">{about.h1}</h1>
+      <p class="t-lead lead">{about.lead}</p>
+    </header>
 
-  <section class="wrap block" aria-labelledby="who">
-    <div class="grid-page">
-      <h2 id="who" class="t-h2 col-margin">
-        {about.who.title}
+    <section class="part" aria-labelledby="before">
+      <h2 id="before" class="t-h3">
+        {about.before.title}
       </h2>
-      <p class="measure col-text mt-8 lg:mt-0">{about.who.body}</p>
-    </div>
-  </section>
+      <p>{about.before.body}</p>
+    </section>
 
-  <section class="wrap section-gap" aria-labelledby="now">
-    <div class="grid-page">
-      <h2 id="now" class="t-h2 col-margin">
-        {about.now.title}
+    <section class="part" aria-labelledby="why">
+      <h2 id="why" class="t-h3">
+        {about.why.title}
       </h2>
-      <p class="measure col-text mt-8 lg:mt-0" set:html={rich(about.now.body)} />
-    </div>
-  </section>
+      <p>{about.why.body}</p>
+    </section>
 
-  <HowWeWork />
-
-  <section class="wrap section-gap" aria-labelledby="company">
-    <div class="grid-page">
-      <h2 id="company" class="t-h2 col-margin">
+    <section class="part" aria-labelledby="company">
+      <h2 id="company" class="t-h3">
         {about.company.title}
       </h2>
-      <dl class="facts col-text mt-8 lg:mt-0">
+      <dl class="facts">
         {about.company.facts.map((fact) => (
           <div>
-            <dt class="t-small fact-term text-graphite">{fact.term}</dt>
+            <dt>{fact.term}</dt>
             <dd>{fact.detail === site.email ? <EmailCopy /> : fact.detail}</dd>
           </div>
         ))}
       </dl>
-    </div>
-  </section>
+    </section>
 
-  <section class="wrap section-gap" aria-labelledby="why">
-    <div class="grid-page">
-      <h2 id="why" class="t-h2 col-margin">
-        {about.why.title}
-      </h2>
-      <p class="measure t-lead col-text mt-8 lg:mt-0">{about.why.body}</p>
+    <div class="cta">
+      <TrialCta place="about" />
     </div>
-  </section>
+  </div>
 </Base>
 
 <style>
-  .page-top {
-    padding-top: clamp(2.5rem, 7vw, 6rem);
+  .page {
+    max-width: calc(48rem + var(--gutter) * 2);
+    padding-block: clamp(3rem, 2rem + 5vw, 6rem) var(--section-y);
   }
 
-  .title {
-    font-size: var(--step-4);
-    letter-spacing: -0.018em;
+  .lead {
+    margin-top: 1.25rem;
+    color: var(--muted);
   }
 
-  .block {
-    margin-top: clamp(2.5rem, 6vw, 5rem);
-  }
-
-  .facts {
+  .part {
     display: grid;
-    max-width: 46rem;
+    gap: 0.6rem;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
   }
 
   .facts > div {
     display: grid;
     gap: 0.1rem 1.5rem;
-    padding-block: 0.85rem;
-    border-top: 1px solid var(--rule);
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--line);
   }
 
-  .fact-term {
-    font-variant-caps: normal;
-    letter-spacing: 0;
+  .facts > div:last-child {
+    border-bottom: 0;
   }
 
-  .facts > div:first-child {
-    padding-top: 0;
-    border-top: 0;
+  dt {
+    color: var(--muted);
+    font-size: var(--text-small);
+    font-weight: 500;
   }
 
   @media (width >= 40rem) {
     .facts > div {
-      grid-template-columns: 11rem minmax(0, 1fr);
+      grid-template-columns: 10rem minmax(0, 1fr);
       align-items: baseline;
     }
+  }
+
+  .cta {
+    margin-top: 3.5rem;
   }
 </style>

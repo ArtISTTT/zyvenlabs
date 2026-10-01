@@ -1,0 +1,94 @@
+---
+/*
+ * The two CRA dates, in one line under the hero: what is in force, and how many days are left
+ * until the rest. Computed at build time and corrected in the browser (src/scripts/status.ts).
+ */
+import { todayInBrussels } from '@/lib/dates';
+import { statusParts } from '@/lib/status';
+import { deadlines } from '@content/home';
+
+const today = todayInBrussels();
+const items = deadlines.map((item) => ({ ...item, ...statusParts(item, today) }));
+---
+
+<section class="strip" aria-label="CRA deadlines">
+  <ul class="wrap">
+    {items.map((item) => (
+      <li
+        data-status
+        data-date={item.date}
+        data-pending={item.pending}
+        data-in-force={item.inForce}
+      >
+        <span class="dot" aria-hidden="true" />
+        <span class="label">{item.label}:</span>
+        <span class="value">
+          <span data-status-prefix>{item.prefix}</span>
+          <time datetime={item.date} data-status-time>
+            {item.text}
+          </time>
+        </span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .strip {
+    border-block: 1px solid var(--line);
+    background: var(--subtle);
+    font-size: var(--text-small);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 2.5rem;
+    padding-block: 0.9rem;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem 0.45rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .value {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  li[data-in-force='true'] .dot {
+    background: var(--signal);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--signal) 50%, transparent);
+  }
+
+  li[data-in-force='true'] .value {
+    color: var(--signal);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    li[data-in-force='true'] .dot {
+      animation: ping 2.4s var(--ease-out) infinite;
+    }
+  }
+
+  @keyframes ping {
+    70%,
+    100% {
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--signal) 0%, transparent);
+    }
+  }
+</style>

@@ -26,23 +26,54 @@ export const site = {
     google: null as string | null,
     bing: null as string | null,
   },
+  /**
+   * Cloudflare Web Analytics site token (dashboard → Web Analytics → add site → manual JS snippet,
+   * the `token` value). Cookieless, no consent banner. While it is null no script is emitted.
+   * Do not turn on Cloudflare's automatic injection: the CSP would block it.
+   */
+  cloudflareAnalyticsToken: 'cba67ffcacd943e3923c4bff9db9910d' as string | null,
 } as const;
 
-export const nav = [
-  { label: 'CRA', href: '/cra' },
-  { label: 'E-invoicing', href: '/e-invoicing' },
+/** The product the site sells. */
+export const product = {
+  name: 'Zyven Watch',
+  /** Where the servers are, as the sub-processor list says it. */
+  hosting: 'EU (Netherlands)',
+} as const;
+
+/** Header navigation. `/sbom-check` joins it once `app.sbomCheckEnabled` is on (see nav()). */
+const navItems = [
+  { label: 'Product', href: '/#how-it-works' },
+  { label: 'Free SBOM check', href: '/sbom-check', flag: 'sbomCheck' },
+  { label: 'Pricing', href: '/pricing' },
+  { label: 'Partners', href: '/partners' },
   { label: 'Articles', href: '/articles' },
-  { label: 'About', href: '/about' },
 ] as const;
 
+export const nav = (sbomCheckEnabled: boolean) =>
+  navItems.filter((item) => !('flag' in item) || sbomCheckEnabled);
+
 export const footer = {
-  left: 'Zyven Labs LLC · Wyoming, USA · Team in Tbilisi, Georgia',
-  links: [
-    { label: 'Home', href: '/' },
-    { label: 'CRA', href: '/cra' },
-    { label: 'E-invoicing', href: '/e-invoicing' },
-    { label: 'Articles', href: '/articles' },
-    { label: 'About', href: '/about' },
-    { label: 'humans.txt', href: '/humans.txt' },
+  company: `${site.legalName} · ${site.registeredIn} · Team in ${site.teamLocation} · EU-hosted`,
+  columns: [
+    {
+      title: 'Product',
+      links: [
+        { label: 'Overview', href: '/' },
+        { label: 'Free SBOM check', href: '/sbom-check', flag: 'sbomCheck' },
+        { label: 'Pricing', href: '/pricing' },
+        { label: 'Security', href: '/security' },
+        { label: 'The CRA, explained', href: '/cra' },
+      ],
+    },
+    {
+      title: 'Company',
+      links: [
+        { label: 'About', href: '/about' },
+        { label: 'Partners', href: '/partners' },
+        { label: 'Articles', href: '/articles' },
+        { label: 'RSS', href: '/articles/rss.xml' },
+      ],
+    },
   ],
 } as const;

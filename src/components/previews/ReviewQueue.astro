@@ -1,0 +1,596 @@
+---
+/*
+ * The hero's picture: the review queue of the real app, in HTML and CSS, styled after @zw/ui.
+ * On load it plays the product's one trick once. Findings arrive "deciding", each resolves to a
+ * decision, the ones the model is sure about close themselves and fade back, and Log4Shell is left
+ * as the one row that needs a person, with its 24-hour clock running.
+ * The final state is the default state: without animation (reduced motion, old browsers) the
+ * queue simply shows its result. Decorative: aria-hidden, with the text alternative beside it.
+ */
+import PreviewWindow from './PreviewWindow.astro';
+import { demoProduct, queue, stateLabel } from '@content/demo';
+
+const counts = {
+  matched: queue.length,
+  closed: queue.filter((f) => f.state === 'auto-closed').length,
+  review: queue.filter((f) => f.state === 'review').length,
+};
+---
+
+<PreviewWindow title={`${demoProduct.name} · v${demoProduct.version}`}>
+  <div class="queue">
+    <div class="toolbar">
+      <div class="tabs">
+        <span class="tab active">
+          Needs review <span class="count" style={`--to:${counts.review}`}></span>
+        </span>
+        <span class="tab">All findings</span>
+        <span class="tab hide-sm">VEX</span>
+      </div>
+      <div class="tally hide-sm">
+        <span>
+          <b class="count" style={`--to:${counts.matched}`}></b> matched today
+        </span>
+        <span>
+          <b class="count" style={`--to:${counts.closed}`}></b> auto-closed
+        </span>
+      </div>
+    </div>
+
+    <div class="grid-table" role="presentation">
+      <div class="row head">
+        <span>Advisory</span>
+        <span class="hide-sm">Component</span>
+        <span class="hide-md">Severity</span>
+        <span>Decision</span>
+        <span class="hide-md">Confidence</span>
+      </div>
+      {queue.map((f, i) => (
+        <div class:list={['row', f.state, f.kev && 'kev']} style={`--r:${i}`}>
+          <span class="advisory">
+            <span class="id mono">{f.id}</span>
+            <span class="title">{f.title}</span>
+            <span class="pkg mono show-sm">
+              {f.component}@{f.version}
+            </span>
+          </span>
+          <span class="pkg mono hide-sm">
+            {f.component}
+            <span class="ver">@{f.version}</span>
+          </span>
+          <span class="hide-md">
+            <span class:list={['sev', f.severity]}>
+              {f.severity} <span class="mono">{f.cvss.toFixed(1)}</span>
+            </span>
+          </span>
+          <span class="decision">
+            <span class="deciding">
+              <span class="spinner" />
+              Deciding
+            </span>
+            <span class="state">
+              <span class="dot" />
+              <span class="label">{stateLabel[f.state]}</span>
+              {f.kev && <span class="badge kev-badge">KEV</span>}
+            </span>
+            {f.due && (
+              <span class="due">
+                <span class="mono" data-due={f.due}>
+                  {f.due}
+                </span>{' '}
+                left
+              </span>
+            )}
+          </span>
+          <span class="confidence hide-md">
+            {f.confidence !== null ? (
+              <>
+                <span class="track">
+                  <span class="fill" style={`--c:${f.confidence}`} />
+                </span>
+                <span class="mono value">{f.confidence.toFixed(2)}</span>
+              </>
+            ) : (
+              <span class="waits">waits for a person</span>
+            )}
+          </span>
+        </div>
+      ))}
+    </div>
+
+    <div class="foot hide-sm">
+      <span>
+        <kbd>j</kbd>
+        <kbd>k</kbd> move
+      </span>
+      <span>
+        <kbd>a</kbd> agree
+      </span>
+      <span>
+        <kbd>o</kbd> override
+      </span>
+      <span>
+        <kbd>?</kbd> all shortcuts
+      </span>
+    </div>
+  </div>
+</PreviewWindow>
+
+<style>
+  /* Integer custom property, so the tallies can count up as the queue resolves. */
+  @property --n {
+    syntax: '<integer>';
+    inherits: false;
+    initial-value: 0;
+  }
+
+  .queue {
+    container-type: inline-size;
+    font-size: 0.8125rem;
+    --t0: 600ms; /* rows arrive */
+    --t1: 1500ms; /* first decision */
+    --step: 260ms; /* between decisions */
+    --t2: 3300ms; /* closed rows recede, the KEV row lights up */
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .tab.active {
+    background: var(--subtle);
+    color: var(--ink);
+  }
+
+  .tab .count {
+    min-width: 1.25rem;
+    padding: 0 0.3rem;
+    border-radius: 4px;
+    background: var(--review-tint);
+    color: var(--review);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  .tally {
+    display: flex;
+    gap: 1rem;
+    color: var(--muted);
+  }
+
+  .tally b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* The counters show their final value by default; the animation runs them up from zero. */
+  .count {
+    --n: var(--to);
+    counter-reset: n var(--n);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .count::after {
+    content: counter(n);
+  }
+
+  /* The table: a grid per row, so columns line up without a <table> in a decorative block. */
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 6.5rem minmax(0, 1.45fr) 9rem;
+    gap: 1rem;
+    align-items: center;
+    min-height: 3.25rem;
+    padding: 0.55rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+
+  .row.head {
+    min-height: 2.25rem;
+    padding-block: 0.4rem;
+    background: var(--subtle);
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .advisory {
+    display: grid;
+    min-width: 0;
+  }
+
+  .id {
+    color: var(--ink);
+    font-size: 0.8125rem;
+  }
+
+  .title,
+  .pkg {
+    overflow: hidden;
+    color: var(--muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .title {
+    font-size: 0.75rem;
+  }
+
+  .pkg {
+    color: var(--ink);
+    font-size: 0.78rem;
+  }
+
+  .ver {
+    color: var(--muted);
+  }
+
+  .sev {
+    display: inline-flex;
+    gap: 0.35rem;
+    padding: 0 0.4rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.6;
+    text-transform: capitalize;
+  }
+
+  .sev.critical {
+    color: var(--bad);
+  }
+
+  .sev.high {
+    color: var(--signal);
+  }
+
+  .sev.medium,
+  .sev.low {
+    color: var(--muted);
+  }
+
+  .decision {
+    display: grid;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .decision > * {
+    grid-area: 1 / 1;
+  }
+
+  .state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  .review .dot {
+    background: var(--review);
+  }
+
+  .affected .dot {
+    background: var(--bad);
+  }
+
+  .auto-closed .dot,
+  .reviewed .dot {
+    background: var(--ok);
+  }
+
+  .badge {
+    padding: 0 0.35rem;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .kev-badge {
+    color: var(--signal);
+  }
+
+  .decision > .due {
+    grid-area: 2 / 1;
+    margin-top: 0.15rem;
+    color: var(--signal);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .deciding {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--muted);
+    opacity: 0;
+  }
+
+  .spinner {
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid var(--line);
+    border-top-color: var(--brand);
+    border-radius: 50%;
+  }
+
+  .confidence {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .track {
+    position: relative;
+    flex: 1;
+    height: 6px;
+    background: var(--line);
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--c) * 100%);
+    background: var(--ok);
+    transform-origin: left;
+  }
+
+  .affected .fill {
+    background: var(--bad);
+  }
+
+  .review .fill {
+    background: var(--review);
+  }
+
+  /* The thresholds: auto-close at 0.93, as in the app's confidence scale. */
+  .track::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    left: 93%;
+    width: 1px;
+    background: var(--ink);
+    opacity: 0.6;
+  }
+
+  .value {
+    width: 2.4rem;
+    color: var(--ink);
+    text-align: right;
+  }
+
+  .waits {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  /* Rows the model closed step back, so the eye lands on what is left. */
+  .auto-closed,
+  .auto-closed .id,
+  .auto-closed .pkg,
+  .auto-closed .label,
+  .auto-closed .value {
+    color: var(--muted);
+  }
+
+  .auto-closed .fill {
+    background: color-mix(in srgb, var(--ok) 55%, var(--line));
+  }
+
+  /* The one row that needs a person today. */
+  .kev {
+    background-image: linear-gradient(90deg, var(--signal-tint), transparent 75%);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    box-shadow: inset 2px 0 0 var(--signal);
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    padding: 0.6rem 0.9rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    margin-right: 0.2rem;
+    padding: 0 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-size: 0.7rem;
+  }
+
+  .show-sm {
+    display: none;
+  }
+
+  /* Narrow: drop severity and confidence first, then fold the component under the advisory. */
+  @container (width < 46rem) {
+    .row {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.5fr);
+    }
+
+    .hide-md {
+      display: none;
+    }
+  }
+
+  @container (width < 30rem) {
+    .row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.75rem;
+    }
+
+    .hide-sm {
+      display: none;
+    }
+
+    .show-sm {
+      display: block;
+    }
+
+    .title {
+      display: none;
+    }
+
+    .label {
+      max-width: 8.5rem;
+    }
+  }
+
+  /*
+   * The sequence. Only with motion allowed and JavaScript on (html.js), so a page without either
+   * shows the finished queue. Each row: arrive, show "Deciding", resolve, bar fills.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .row:not(.head) {
+      animation: row-in 420ms var(--ease-out) both;
+      animation-delay: calc(var(--t0) + var(--r) * 70ms);
+    }
+
+    :global(html.js) .deciding {
+      animation: deciding calc(var(--t1) - var(--t0) + var(--r) * var(--step)) linear both;
+      animation-delay: var(--t0);
+    }
+
+    :global(html.js) .spinner {
+      animation: spin 700ms linear 6;
+    }
+
+    :global(html.js) .row:not(.head) .state,
+    :global(html.js) .row:not(.head) .due,
+    :global(html.js) .row:not(.head) .confidence {
+      animation: resolve 360ms var(--ease-out) both;
+      animation-delay: calc(var(--t1) + var(--r) * var(--step));
+    }
+
+    :global(html.js) .fill {
+      animation: fill 700ms var(--ease-out) both;
+      animation-delay: calc(var(--t1) + var(--r) * var(--step) + 120ms);
+    }
+
+    :global(html.js) .auto-closed .id,
+    :global(html.js) .auto-closed .pkg,
+    :global(html.js) .auto-closed .label,
+    :global(html.js) .auto-closed .value {
+      animation: recede 600ms var(--ease-out) both;
+      animation-delay: var(--t2);
+    }
+
+    :global(html.js) .kev {
+      animation: kev-on 900ms var(--ease-out) both;
+      animation-delay: var(--t2);
+    }
+
+    :global(html.js) .count {
+      animation: count-up 1800ms var(--ease-out) both;
+      animation-delay: var(--t1);
+    }
+  }
+
+  @keyframes row-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes deciding {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    8%,
+    92% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  /* A wipe, not a fade: the text is at full contrast at every frame. */
+  @keyframes resolve {
+    from {
+      clip-path: inset(0 100% 0 0);
+      transform: translateX(-4px);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes recede {
+    from {
+      color: var(--ink);
+    }
+  }
+
+  @keyframes kev-on {
+    from {
+      background-size: 0% 100%;
+      box-shadow: inset 0 0 0 var(--signal);
+    }
+  }
+
+  @keyframes count-up {
+    from {
+      --n: 0;
+    }
+  }
+</style>

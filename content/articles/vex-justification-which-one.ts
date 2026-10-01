@@ -488,7 +488,7 @@ export const article: Article = {
   ],
   related: [
     { text: 'The CRA’s reporting clock: 24 hours, 72 hours, 14 days', href: '/cra#reporting' },
-    { text: 'Check whether the CRA applies to your product', href: '/#in-scope' },
+    { text: 'Check whether the CRA applies to your product', href: '/cra#scope' },
   ],
   files: [{ name: 'vex-decision-table.csv', table: 'decision' }],
 };

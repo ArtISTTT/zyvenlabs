@@ -2,61 +2,66 @@
  * Design tokens. Everything visual on the site resolves to a value in this file.
  * The rules for using them are in DESIGN.md.
  *
- * Color: two themes named after the two ways engineering drawings were reproduced.
- *   Whiteprint (light): blue line on white paper.
- *   Blueprint  (dark):  white line on Prussian blue.
- * Amber is the only accent. It marks links, "in force now" and today. Nothing else.
- * In the light theme amber is 3.9:1 on paper, so it is never used as a text color.
- * The logo mark keeps its own brand teal (--mark-accent); it is not an accent for anything else.
+ * Colour follows the portal (cralabs/packages/ui/src/styles/theme.css) so the site and the app look
+ * like one company. Light is the default; dark follows the system or the toggle.
+ * `brand` is for actions and links. `signal` is for urgency only: the KEV badge, a deadline, a timer.
+ * `ok`, `bad` and `review` are status colours and appear inside product previews only.
+ * The logo mark keeps its own teal (--mark-accent).
  */
 :root {
   color-scheme: light;
-  --paper: #f2f4f7;
-  --film: #e6eaf0;
-  --ink: #0b2545;
-  --graphite: #475872;
-  --rule: #b9c3d2;
-  --amber: #b26a00;
+  --bg: #ffffff;
+  --subtle: #f6f8fa;
+  --surface: #ffffff;
+  --line: #e3e8ee;
+  --ink: #0f1b2d;
+  --muted: #5b6673;
+  --brand: #287580;
+  --brand-strong: #1f5f68;
+  --on-brand: #ffffff;
+  --signal: #9a6412;
+  --ok: #1b7a5a;
+  --bad: #c0392b;
+  --review: #6b52c8;
   --mark-accent: #34909d;
-  --drafting-grid: none; /* the whiteprint paper stays plain */
-  --grid-minor: color-mix(in srgb, var(--ink) 3%, transparent);
-  --grid-major: color-mix(in srgb, var(--ink) 6%, transparent);
+  /* Tints, for chip backgrounds and the brand band. Mixed, so they follow the theme. */
+  --brand-tint: color-mix(in srgb, var(--brand) 9%, var(--bg));
+  --signal-tint: color-mix(in srgb, var(--signal) 11%, var(--bg));
+  --ok-tint: color-mix(in srgb, var(--ok) 10%, var(--bg));
+  --bad-tint: color-mix(in srgb, var(--bad) 9%, var(--bg));
+  --review-tint: color-mix(in srgb, var(--review) 11%, var(--bg));
 
-  /* Type. Literata is for people, Martian Mono is for machines (dates, counts, hashes, addresses). */
-  --font-serif: 'Literata', 'Literata Fallback', Georgia, 'Times New Roman', serif;
-  --font-display: 'Literata', 'Literata Display Fallback', Georgia, 'Times New Roman', serif;
-  --font-mono: 'Martian Mono', 'Martian Mono Fallback', ui-monospace, 'Courier New', monospace;
+  /* Type. Plex Sans for everything people read; Plex Mono for identifiers, versions and data. */
+  --font-sans:
+    'IBM Plex Sans', 'Plex Sans Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Plex Mono Fallback', ui-monospace, 'SFMono-Regular', monospace;
 
-  /* Fluid type scale, 320px to 1440px viewport. Ratio 1.2 on small screens, 1.333 on large. */
-  --step--2: clamp(0.75rem, 0.7411rem + 0.0446vw, 0.7813rem); /* 12 to 12.5px */
-  --step--1: clamp(0.875rem, 0.8661rem + 0.0446vw, 0.9063rem); /* 14 to 14.5px */
-  --step-0: clamp(1.0625rem, 1.0446rem + 0.0893vw, 1.125rem); /* 17 to 18px */
-  --step-1: clamp(1.275rem, 1.2107rem + 0.3214vw, 1.5rem); /* 20.4 to 24px */
-  --step-2: clamp(1.5313rem, 1.3973rem + 0.6696vw, 2rem); /* 24.5 to 32px */
-  --step-3: clamp(1.8375rem, 1.6018rem + 1.1786vw, 2.6625rem); /* 29.4 to 42.6px */
-  --step-4: clamp(2.2062rem, 1.8223rem + 1.9196vw, 3.55rem); /* 35.3 to 56.8px */
-  /* The home headline. Width sets it, but height caps it: at 10svh the four lines, the text under
-     them and the status strip all fit on a laptop screen. 36 px on phones, 88 px at most. */
-  --step-hero: clamp(2.25rem, min(1.1786rem + 5.3571vw, 10svh), 5.5rem);
+  /* Fluid scale, 360 px to 1440 px viewport. Values in the comments are the two ends. */
+  --text-hero: clamp(2.25rem, 1.75rem + 2.2222vw, 3.75rem); /* 36 to 60px */
+  --text-h2: clamp(1.75rem, 1.5rem + 1.1111vw, 2.5rem); /* 28 to 40px */
+  --text-h3: clamp(1.125rem, 1.0833rem + 0.1852vw, 1.25rem); /* 18 to 20px */
+  --text-lead: clamp(1.125rem, 1.0833rem + 0.1852vw, 1.25rem); /* 18 to 20px */
+  --text-body: clamp(1rem, 0.9792rem + 0.0926vw, 1.0625rem); /* 16 to 17px */
+  --text-small: clamp(0.8125rem, 0.7917rem + 0.0926vw, 0.875rem); /* 13 to 14px */
+  --text-eyebrow: 0.8125rem; /* 13px */
+  --measure: 68ch;
 
-  --leading-tight: 1.08;
-  --leading-snug: 1.3;
-  --leading-body: 1.6;
-  /* `ch` is the width of a zero, which in Literata is wider than the average letter: 62ch sets about 66 characters. */
-  --measure: 62ch;
-  --measure-long: 64ch; /* about 68 characters */
-
-  /* Space. Component spacing uses Tailwind's 4px grid (p-4 = 16px). These are the layout-level values. */
-  --gutter: clamp(1rem, 0.4286rem + 2.8571vw, 3rem); /* page side padding, 16 to 48px */
-  --column-gap: clamp(1rem, 0.7143rem + 1.4286vw, 2rem);
-  --section-gap: clamp(5rem, 3.2857rem + 8.5714vw, 11rem); /* 80 to 176px between sections */
-  --page-max: 75rem; /* 1200px */
+  /* Space. Component spacing uses Tailwind's 4px grid. These are the layout-level values. */
+  --gutter: clamp(1.25rem, 1rem + 1.1111vw, 2rem); /* 20 to 32px */
+  --section-y: clamp(4.5rem, 3.5rem + 4.4444vw, 7.5rem); /* 72 to 120px */
+  --page-max: 70rem; /* 1120px */
   --header-h: 4rem;
 
-  /* Motion: three durations, two easings. Nothing bounces. */
-  --dur-1: 120ms; /* micro: hover, press */
-  --dur-2: 240ms; /* interface: overlay, header, cards */
-  --dur-3: 600ms; /* reveal: hero load, timeline draw */
+  /* Shape and depth. One shadow, for product previews only; cards use a border. */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  --shadow-preview: 0 1px 2px rgb(15 27 45 / 0.04), 0 8px 24px rgb(15 27 45 / 0.06);
+
+  /* Motion. Hover is quick; the hero's load sequence and the scroll moments use the slow curve. */
+  --dur-hover: 120ms;
+  --dur-ui: 240ms;
+  --dur-reveal: 560ms;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -64,35 +69,39 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --paper: #0d2748;
-    --film: #12305a;
-    --ink: #eaf0f8;
-    --graphite: #a3b5cf;
-    --rule: #36527a;
-    --amber: #ffbf47;
+    --bg: #121a26;
+    --subtle: #162031;
+    --surface: #182234;
+    --line: #26334a;
+    --ink: #e7ebf0;
+    --muted: #94a0b0;
+    --brand: #4fa9b5;
+    --brand-strong: #6bbcc7;
+    --on-brand: #121a26;
+    --signal: #e9b44c;
+    --ok: #4fb596;
+    --bad: #e2635b;
+    --review: #a995e8;
     --mark-accent: #7fd1db;
-    /* V7. The drafting grid behind the content: 8 px minor, 64 px major. Blueprint theme only. */
-    --drafting-grid:
-      linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
-      linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+    --shadow-preview: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.35);
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #0d2748;
-  --film: #12305a;
-  --ink: #eaf0f8;
-  --graphite: #a3b5cf;
-  --rule: #36527a;
-  --amber: #ffbf47;
+  --bg: #121a26;
+  --subtle: #162031;
+  --surface: #182234;
+  --line: #26334a;
+  --ink: #e7ebf0;
+  --muted: #94a0b0;
+  --brand: #4fa9b5;
+  --brand-strong: #6bbcc7;
+  --on-brand: #121a26;
+  --signal: #e9b44c;
+  --ok: #4fb596;
+  --bad: #e2635b;
+  --review: #a995e8;
   --mark-accent: #7fd1db;
-  /* V7. The drafting grid behind the content: 8 px minor, 64 px major. Blueprint theme only. */
-  --drafting-grid:
-    linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
-    linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+  --shadow-preview: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.35);
 }

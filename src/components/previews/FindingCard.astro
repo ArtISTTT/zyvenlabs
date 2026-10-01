@@ -1,0 +1,257 @@
+---
+/*
+ * One finding, opened: the three answers with their confidence, and the decision they add up to.
+ * The bars fill as the card scrolls into view (CSS scroll-driven animation, where supported).
+ */
+import PreviewWindow from './PreviewWindow.astro';
+import { findingCard as card } from '@content/demo';
+---
+
+<PreviewWindow title={`${card.id} · ${card.component} ${card.version}`}>
+  <div class="finding">
+    <div class="body">
+      <div class="head">
+        <span class="id mono">{card.id}</span>
+        <span class="badge kev">KEV</span>
+        <span class="badge crit">
+          Critical <span class="mono">10.0</span>
+        </span>
+      </div>
+      <p class="pkg mono">pkg:maven/org.apache.logging.log4j/log4j-core@{card.version}</p>
+
+      <ol class="answers">
+        {card.answers.map((item, i) => (
+          <li style={`--i:${i}`}>
+            <div class="q">
+              <span>{item.q}</span>
+              <span class="mono value">{item.confidence.toFixed(2)}</span>
+            </div>
+            <span class="track">
+              <span class="fill" style={`--c:${item.confidence}`} />
+            </span>
+            <p class="a">{item.a}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="outcome">
+        <div>
+          <span class="dot"></span>
+          <span class="state">{card.outcome.state}</span>
+          <span class="mono vex">analysis.state: "{card.outcome.vex}"</span>
+        </div>
+        <p>
+          {card.outcome.response}. {card.outcome.note}
+        </p>
+      </div>
+
+      <div class="keys">
+        <span class="key">
+          <kbd>a</kbd> Agree
+        </span>
+        <span class="key">
+          <kbd>o</kbd> Override
+        </span>
+        <span class="key">
+          <kbd>r</kbd> Re-evaluate
+        </span>
+      </div>
+    </div>
+  </div>
+</PreviewWindow>
+
+<style>
+  .finding {
+    font-size: 0.8125rem;
+    view-timeline: --finding block;
+  }
+
+  .body {
+    padding: 1rem 1.1rem 1.1rem;
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .id {
+    font-size: 0.95rem;
+  }
+
+  .badge {
+    padding: 0 0.4rem;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  .kev {
+    color: var(--signal);
+  }
+
+  .crit {
+    border-color: var(--line);
+    color: var(--bad);
+  }
+
+  .pkg {
+    margin-top: 0.35rem;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.72rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .answers {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 1.1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .q {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-weight: 600;
+  }
+
+  .value {
+    font-weight: 400;
+  }
+
+  .track {
+    position: relative;
+    display: block;
+    height: 6px;
+    margin-top: 0.4rem;
+    background: var(--line);
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--c) * 100%);
+    background: var(--bad);
+    transform-origin: left;
+  }
+
+  /* Auto-alert threshold, 0.88. */
+  .track::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    left: 88%;
+    width: 1px;
+    background: var(--ink);
+    opacity: 0.6;
+  }
+
+  .a {
+    margin-top: 0.4rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .outcome {
+    margin-top: 1.1rem;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--subtle);
+  }
+
+  .outcome > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--bad);
+  }
+
+  .state {
+    font-weight: 600;
+  }
+
+  .vex {
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+
+  .outcome p {
+    margin-top: 0.3rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+  }
+
+  .key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.6rem 0.25rem 0.3rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--muted);
+    font-size: 0.7rem;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .fill {
+        animation: fill linear both;
+        animation-timeline: --finding;
+        animation-range: entry calc(40% + var(--i) * 12%) cover calc(40% + var(--i) * 6%);
+      }
+
+      li {
+        animation: answer-in linear both;
+        animation-timeline: --finding;
+        animation-range: entry calc(15% + var(--i) * 12%) entry calc(60% + var(--i) * 12%);
+      }
+    }
+  }
+
+  @keyframes fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes answer-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+</style>

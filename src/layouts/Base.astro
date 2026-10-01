@@ -1,8 +1,8 @@
 ---
 import '@/styles/global.css';
-import romanUrl from '@/assets/fonts/literata-roman.woff2?url';
-import italicUrl from '@/assets/fonts/literata-italic.woff2?url';
-import monoUrl from '@/assets/fonts/martian-mono.woff2?url';
+import sansUrl from '@/assets/fonts/plex-sans-400.woff2?url';
+import sansSemiboldUrl from '@/assets/fonts/plex-sans-600.woff2?url';
+import monoUrl from '@/assets/fonts/plex-mono-400.woff2?url';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import { FEED_PATH } from '@/lib/articles';
@@ -22,8 +22,8 @@ interface Props {
   meta: PageMeta;
   /** Extra JSON-LD nodes for this page, e.g. an Article. */
   jsonLd?: object[];
-  /** Fonts used above the fold on this page, besides the roman serif which is always preloaded. */
-  preload?: ('italic' | 'mono')[];
+  /** Fonts used above the fold on this page, besides Plex Sans 400 and 600 which are always preloaded. */
+  preload?: 'mono'[];
   noindex?: boolean;
   /** OG image slug. Defaults to the page's own image. */
   ogSlug?: string;
@@ -44,6 +44,7 @@ const {
 } = Astro.props;
 const ogImage = absoluteUrl(`/og/${ogSlug}.png`);
 const structured = serializeJsonLd(graph(organization(), website(), ...jsonLd));
+const isArticle = jsonLd.some((node) => (node as { '@type'?: string })['@type'] === 'Article');
 
 // hreflang: the page itself, each translation, and x-default pointing at English. Nothing until a
 // page has a translation.
@@ -82,18 +83,16 @@ const verification = [
     ))}
 
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0d2748" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121a26" media="(prefers-color-scheme: dark)" />
 
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <link rel="preload" href={romanUrl} as="font" type="font/woff2" crossorigin />
-    {preload.includes('italic') && (
-      <link rel="preload" href={italicUrl} as="font" type="font/woff2" crossorigin />
-    )}
+    <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansSemiboldUrl} as="font" type="font/woff2" crossorigin />
     {preload.includes('mono') && (
       <link rel="preload" href={monoUrl} as="font" type="font/woff2" crossorigin />
     )}
@@ -111,7 +110,7 @@ const verification = [
         }
       })();
     </script>
-    <meta property="og:type" content={jsonLd.length ? 'article' : 'website'} />
+    <meta property="og:type" content={isArticle ? 'article' : 'website'} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={meta.title} />
     <meta property="og:description" content={meta.description} />
@@ -127,12 +126,6 @@ const verification = [
     <meta name="twitter:image" content={ogImage} />
 
     <script type="application/ld+json" is:inline set:html={structured}></script>
-    {/*
-        Analytics are off. To turn on Plausible, uncomment the line below and add
-        https://plausible.io to script-src and connect-src in scripts/postbuild.mjs.
-
-        <script defer data-domain="zyvenlabs.com" src="https://plausible.io/js/script.js"></script>
-      */}
   </head>
   <body>
     {/* Cloudflare's "Email Address Obfuscation" rewrites addresses into script-decoded placeholders,
@@ -141,7 +134,7 @@ const verification = [
     <Fragment set:html="<!--email_off-->" />
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-bg"
     >
       Skip to content
     </a>
@@ -154,5 +147,14 @@ const verification = [
     <script>
       import '@/scripts/site';
     </script>
+    {/* Cloudflare Web Analytics: cookieless, emitted only once the token is set in content/site.ts. */}
+    {site.cloudflareAnalyticsToken && (
+      <script
+        defer
+        is:inline
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: site.cloudflareAnalyticsToken })}
+      ></script>
+    )}
   </body>
 </html>

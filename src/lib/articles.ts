@@ -34,7 +34,6 @@ export function readingTexts(page: Longform & Partial<Pick<Article, 'faq' | 'sum
       else if (block.type === 'ul' || block.type === 'ol') out.push(...block.items);
       else if (block.type === 'dl') block.items.forEach((i) => out.push(i.term, i.detail));
       else if (block.type === 'myth') out.push(block.claim, block.answer);
-      else if (block.type === 'figure') out.push(block.caption);
       else if (block.type === 'table') out.push(block.caption, ...block.head, ...block.rows.flat());
       else if (block.type === 'entry')
         out.push(block.name, block.claim, ...block.fields.flatMap((f) => [f.term, f.detail]));

@@ -1,27 +1,995 @@
 ---
 import Base from '@/layouts/Base.astro';
-import AboutShort from '@/components/AboutShort.astro';
-import Contact from '@/components/Contact.astro';
-import FocusAreas from '@/components/FocusAreas.astro';
-import Hero from '@/components/Hero.astro';
-import HowWeWork from '@/components/HowWeWork.astro';
-import ScopeCheck from '@/components/ScopeCheck.astro';
-import Timeline from '@/components/Timeline.astro';
-import Writing from '@/components/Writing.astro';
-import { meta } from '@content/home';
+import ArticleCards from '@/components/ArticleCards.astro';
+import DeadlineStrip from '@/components/DeadlineStrip.astro';
+import DevChip from '@/components/DevChip.astro';
+import EmailCopy from '@/components/EmailCopy.astro';
+import FeatureGrid from '@/components/FeatureGrid.astro';
+import Icon from '@/components/Icon.astro';
+import FindingCard from '@/components/previews/FindingCard.astro';
+import ReviewQueue from '@/components/previews/ReviewQueue.astro';
+import VexSnippet from '@/components/previews/VexSnippet.astro';
+import { softwareApplication } from '@/lib/seo';
+import { app, appLink } from '@content/app';
+import { articles } from '@content/articles';
+import {
+  audiences,
+  detail,
+  founderNote,
+  hero,
+  how,
+  includedSection,
+  latest,
+  meta,
+  pricingTeaser,
+  problem,
+  sbomBand,
+  trust,
+} from '@content/home';
+import { site } from '@content/site';
+
+const noise = [
+  { id: 'CVE-2022-25857', pkg: 'snakeyaml 1.30' },
+  { id: 'CVE-2020-13956', pkg: 'httpclient 4.5.12' },
+  { id: 'CVE-2022-42004', pkg: 'jackson-databind 2.9.10.8' },
+  { id: 'CVE-2021-44228', pkg: 'log4j-core 2.14.1', keep: true },
+  { id: 'CVE-2021-22569', pkg: 'protobuf-java 3.11.4' },
+];
+const audienceIcons = ['cpu', 'app-window', 'handshake'] as const;
+const trustIcons = ['server', 'eye-off', 'file-text'] as const;
 ---
 
-<Base meta={meta} preload={['italic', 'mono']}>
-  <Hero />
-  <Timeline />
-  <FocusAreas />
-  <HowWeWork />
-  <ScopeCheck />
-  <Writing />
-  <AboutShort />
-  <Contact />
+<Base meta={meta} preload={['mono']} jsonLd={[softwareApplication()]}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="wrap hero-text">
+      <p class="t-eyebrow eyebrow rise" style="--i:0">
+        {hero.eyebrow}
+      </p>
+      <h1 id="hero-title" class="t-hero h1 settle">
+        {hero.h1}
+      </h1>
+      <p class="t-lead lead rise" style="--i:2">
+        {hero.lead}
+      </p>
+      <div class="buttons rise" style="--i:3">
+        <a href={appLink(app.register, 'hero')} class="btn btn-primary" rel="noopener">
+          {hero.primary}
+        </a>
+        {app.sbomCheckEnabled ? (
+          <a href="/sbom-check" class="btn btn-secondary">
+            {hero.sbomCheck}
+          </a>
+        ) : (
+          <a href={`mailto:${site.email}?subject=Zyven%20Watch`} class="btn btn-secondary">
+            {hero.founder}
+          </a>
+        )}
+      </div>
+      <ul class="facts rise" style="--i:4">
+        {hero.facts.map((fact) => (
+          <li>{fact}</li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="wrap stage">
+      <div class="tilt">
+        <ReviewQueue />
+      </div>
+      <p class="sr-only">{hero.previewAlt}</p>
+    </div>
+  </section>
+
+  <DeadlineStrip />
+
+  <section class="section" aria-labelledby="problem-title">
+    <div class="wrap">
+      <h2 id="problem-title" class="t-h2 section-head problem-title">
+        {problem.title}
+      </h2>
+      <div class="problem-grid">
+        <article class="card problem-card">
+          <ul class="specimen noise" aria-hidden="true">
+            {noise.map((n, i) => (
+              <li class:list={[n.keep && 'keep']} style={`--i:${i}`}>
+                <span class="mono">{n.id}</span>
+                <span class="pkg">{n.pkg}</span>
+              </li>
+            ))}
+          </ul>
+          <h3 class="t-h3">{problem.cards[0]?.title}</h3>
+          <p>{problem.cards[0]?.body}</p>
+        </article>
+        <article class="card problem-card">
+          <div class="specimen clock" aria-hidden="true">
+            <span class="mono time">
+              23<span class="colon">:</span>59
+            </span>
+            <span class="clock-bar">
+              <span></span>
+            </span>
+            <span class="clock-label">until the early warning is due</span>
+          </div>
+          <h3 class="t-h3">{problem.cards[1]?.title}</h3>
+          <p>{problem.cards[1]?.body}</p>
+        </article>
+        <article class="card problem-card">
+          <div class="specimen ask" aria-hidden="true">
+            <span class="bubble">Is our gateway affected by CVE-2022-25857?</span>
+            <span class="reply">
+              <span class="mono">not_affected</span>
+              <span class="mono muted">code_not_reachable</span>
+            </span>
+          </div>
+          <h3 class="t-h3">{problem.cards[2]?.title}</h3>
+          <p>{problem.cards[2]?.body}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id={how.id} class="section section-subtle" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-title" class="t-h2">
+          {how.title}
+        </h2>
+        <p class="t-lead">{how.intro}</p>
+      </div>
+      <ol class="steps">
+        {how.steps.map((step, i) => (
+          <li style={`--i:${i}`}>
+            <span class="marker mono" aria-hidden="true">
+              {i + 1}
+            </span>
+            <h3 class="t-h3">{step.title}</h3>
+            <p>{step.body}</p>
+            {step.dev && (
+              <p class="dev">
+                {step.dev} <DevChip />
+              </p>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="decisions-title">
+    <div class="wrap detail">
+      <div class="detail-row">
+        <div class="detail-text">
+          <h2 id="decisions-title" class="t-h2">
+            {detail.decisions.title}
+          </h2>
+          <p class="t-lead">{detail.decisions.body}</p>
+          <ul class="points">
+            {detail.decisions.points.map((p) => (
+              <li>{p}</li>
+            ))}
+          </ul>
+        </div>
+        <div class="detail-visual">
+          <FindingCard />
+          <p class="sr-only">{detail.decisions.previewAlt}</p>
+        </div>
+      </div>
+
+      <div class="detail-row flip">
+        <div class="detail-text">
+          <h2 class="t-h2">{detail.vex.title}</h2>
+          <p class="t-lead">{detail.vex.body}</p>
+          <ul class="points">
+            {detail.vex.points.map((p) => (
+              <li>{p}</li>
+            ))}
+            {detail.vex.dev.map((p) => (
+              <li class="dev-point">
+                {p} <DevChip />
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="detail-visual">
+          <VexSnippet />
+          <p class="sr-only">{detail.vex.previewAlt}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-subtle" aria-labelledby="included-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="included-title" class="t-h2">
+          {includedSection.title}
+        </h2>
+        <p class="t-lead">{includedSection.intro}</p>
+      </div>
+      <div class="block-gap">
+        <FeatureGrid />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="audience-title">
+    <div class="wrap">
+      <h2 id="audience-title" class="t-h2 section-head">
+        {audiences.title}
+      </h2>
+      <ul class="block-gap audience">
+        {audiences.cards.map((card, i) => (
+          <li class="card">
+            <Icon name={audienceIcons[i] ?? 'cpu'} class="icon" />
+            <h3 class="t-h3">{card.title}</h3>
+            <p>{card.body}</p>
+            {card.link && (
+              <p class="more">
+                <a href={card.link.href}>{card.link.text}</a>
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section-subtle trust" aria-labelledby="trust-title">
+    <div class="wrap">
+      <div class="trust-grid">
+        <div>
+          <h2 id="trust-title" class="t-h2">
+            {trust.title}
+          </h2>
+          <p class="more">
+            <a href={trust.link.href}>{trust.link.text}</a>
+          </p>
+        </div>
+        <ul class="trust-points">
+          {trust.points.map((p, i) => (
+            <li>
+              <Icon name={trustIcons[i] ?? 'server'} class="icon" />
+              <div>
+                <h3 class="t-h3">{p.title}</h3>
+                <p>{p.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="pricing-title">
+    <div class="wrap price-band">
+      <div>
+        <h2 id="pricing-title" class="t-h2">
+          {pricingTeaser.title}
+        </h2>
+        <p class="t-lead">{pricingTeaser.body}</p>
+      </div>
+      <div class="buttons">
+        <a href={appLink(app.register, 'home-pricing')} class="btn btn-primary" rel="noopener">
+          Start free trial
+        </a>
+        <a href={pricingTeaser.link.href} class="btn btn-secondary">
+          {pricingTeaser.link.text}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {app.sbomCheckEnabled && (
+    <section class="section sbom-band" aria-labelledby="sbom-title">
+      <div class="wrap section-head centered">
+        <h2 id="sbom-title" class="t-h2">
+          {sbomBand.title}
+        </h2>
+        <p class="t-lead">{sbomBand.body}</p>
+        <p class="band-action">
+          <a href={sbomBand.link.href} class="btn btn-primary">
+            {sbomBand.link.text}
+          </a>
+        </p>
+      </div>
+    </section>
+  )}
+
+  {articles.length > 0 && (
+    <section class="section section-subtle" aria-labelledby="articles-title">
+      <div class="wrap">
+        <div class="row-head">
+          <h2 id="articles-title" class="t-h2">
+            {latest.title}
+          </h2>
+          <a href={latest.link.href}>{latest.link.text}</a>
+        </div>
+        <div class="block-gap">
+          <ArticleCards />
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="founder-title">
+    <div class="wrap">
+      <div class="note">
+        <h2 id="founder-title" class="t-h2">
+          {founderNote.title}
+        </h2>
+        <p class="t-lead">{founderNote.body}</p>
+        <p class="signature">{founderNote.signature}</p>
+        <p class="note-email">
+          <EmailCopy />
+        </p>
+      </div>
+    </div>
+  </section>
 </Base>
 
 <script>
   import '@/scripts/home';
 </script>
+
+<style>
+  /* Hero: centered text, then the product, full container width. */
+  .hero {
+    position: relative;
+    overflow: clip;
+    padding-top: clamp(3.5rem, 2rem + 6vw, 7rem);
+  }
+
+  /* Light from the product: a brand glow behind the preview, nothing else. */
+  .glow {
+    position: absolute;
+    top: 38%;
+    left: 50%;
+    width: min(1200px, 140vw);
+    height: 720px;
+    transform: translateX(-50%);
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--brand) 16%, transparent),
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  .hero-text {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .eyebrow {
+    color: var(--brand);
+  }
+
+  .h1 {
+    max-width: 15em;
+    margin-top: 1rem;
+  }
+
+  .lead {
+    max-width: 40rem;
+    margin-top: 1.5rem;
+    color: var(--muted);
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.25rem;
+    margin-top: 1.25rem;
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  .facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .facts li::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--brand);
+    opacity: 0.6;
+  }
+
+  .stage {
+    position: relative;
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    perspective: 1800px;
+  }
+
+  .tilt {
+    transform-origin: 50% 0;
+  }
+
+  /* The headline settles into place without fading (it is the LCP element, so it stays opaque). */
+  @media (prefers-reduced-motion: no-preference) {
+    .settle {
+      animation: settle 700ms var(--ease-out) both;
+    }
+
+    .tilt {
+      animation: tilt-in 900ms var(--ease-out) 250ms both;
+    }
+
+    /* Then, as the page scrolls, the preview lies flat. */
+    @supports (animation-timeline: view()) {
+      .stage {
+        view-timeline: --stage block;
+      }
+
+      .tilt {
+        animation:
+          tilt-in 900ms var(--ease-out) 250ms both,
+          flatten linear both;
+        animation-timeline: auto, --stage;
+        animation-range:
+          normal,
+          entry 60% cover 50%;
+        animation-composition: replace, add;
+      }
+    }
+  }
+
+  @keyframes settle {
+    from {
+      transform: translateY(14px);
+    }
+  }
+
+  @keyframes tilt-in {
+    from {
+      opacity: 0;
+      transform: translateY(40px) rotateX(18deg) scale(0.96);
+    }
+  }
+
+  @keyframes flatten {
+    from {
+      transform: rotateX(9deg) scale(0.97);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  /* Problem: three cards, each opening on a specimen of the thing it describes. */
+  .problem-title {
+    max-width: 48rem;
+  }
+
+  .problem-grid {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .problem-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+  }
+
+  .problem-card p {
+    margin-top: 0.4rem;
+    color: var(--muted);
+  }
+
+  .specimen {
+    display: grid;
+    align-content: center;
+    min-height: 9.5rem;
+    margin-bottom: 1.25rem;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--subtle);
+    font-size: 0.8125rem;
+  }
+
+  .noise {
+    gap: 0.3rem;
+    view-timeline: --noise block;
+  }
+
+  .noise li {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    width: fit-content;
+    min-width: 100%;
+    color: var(--muted);
+  }
+
+  .noise .pkg {
+    font-size: 0.75rem;
+  }
+
+  .noise li:not(.keep)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -2px;
+    right: -2px;
+    height: 1.5px;
+    background: var(--muted);
+    transform-origin: left;
+  }
+
+  .noise .keep {
+    color: var(--signal);
+    font-weight: 500;
+  }
+
+  .clock {
+    gap: 0.5rem;
+  }
+
+  .time {
+    color: var(--signal);
+    font-size: 2.25rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .clock-bar {
+    position: relative;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line);
+  }
+
+  .clock-bar span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 100%;
+    border-radius: inherit;
+    background: var(--signal);
+    transform: scaleX(0.99);
+    transform-origin: left;
+  }
+
+  .clock-label {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .ask {
+    gap: 0.6rem;
+  }
+
+  .bubble {
+    justify-self: start;
+    max-width: 92%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 10px 10px 10px 2px;
+    background: var(--surface);
+  }
+
+  .reply {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-self: end;
+    gap: 0.35rem 0.6rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 10px 10px 2px 10px;
+    background: var(--brand);
+    color: var(--on-brand);
+    font-size: 0.75rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .colon {
+      animation: blink 1s steps(1) infinite;
+    }
+
+    @supports (animation-timeline: view()) {
+      .noise li:not(.keep)::after {
+        animation: strike linear both;
+        animation-timeline: --noise;
+        animation-range: entry calc(40% + var(--i) * 10%) entry calc(70% + var(--i) * 10%);
+      }
+
+      .clock {
+        view-timeline: --clock block;
+      }
+
+      .clock-bar span {
+        animation: drain linear both;
+        animation-timeline: --clock;
+        animation-range: entry 30% exit 60%;
+      }
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0.2;
+    }
+  }
+
+  @keyframes strike {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes drain {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0.7);
+    }
+  }
+
+  /* How it works: four steps on one track. The track fills as the section scrolls by. */
+  .steps {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    view-timeline: --steps block;
+  }
+
+  .steps li {
+    position: relative;
+    padding-left: 3.25rem;
+  }
+
+  .steps p {
+    margin-top: 0.4rem;
+    color: var(--muted);
+  }
+
+  .steps .dev {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--text-small);
+  }
+
+  .marker {
+    position: absolute;
+    top: -0.15rem;
+    left: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--brand);
+    border-radius: 50%;
+    background: var(--brand);
+    color: var(--on-brand);
+    font-size: 0.875rem;
+  }
+
+  /* The track: a line through the markers, vertical on phones, horizontal on desktop. */
+  .steps::before,
+  .steps::after {
+    content: '';
+    position: absolute;
+    top: 1rem;
+    bottom: 1rem;
+    left: calc(1.125rem - 1px);
+    width: 2px;
+    background: var(--line);
+  }
+
+  .steps::after {
+    background: var(--brand);
+    transform-origin: top;
+  }
+
+  @media (width >= 64rem) {
+    .steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2rem;
+    }
+
+    .steps li {
+      padding-top: 3.5rem;
+      padding-left: 0;
+    }
+
+    .steps::before,
+    .steps::after {
+      top: 1.0625rem;
+      bottom: auto;
+      left: 1.125rem;
+      /* End at the last marker: one column (a quarter, less the gaps) in from the right. */
+      right: calc((100% - 6rem) / 4 - 1.125rem);
+      width: auto;
+      height: 2px;
+    }
+
+    .steps::after {
+      transform-origin: left;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .steps::after {
+        animation: track-y linear both;
+        animation-timeline: --steps;
+        animation-range: entry 70% cover 55%;
+      }
+
+      .marker {
+        animation: marker-on linear both;
+        animation-timeline: --steps;
+        animation-range: entry calc(70% + var(--i) * 9%) entry calc(78% + var(--i) * 9%);
+      }
+
+      @media (width >= 64rem) {
+        .steps::after {
+          animation-name: track-x;
+        }
+
+        .marker {
+          animation-range: entry calc(75% + var(--i) * 12%) entry calc(85% + var(--i) * 12%);
+        }
+      }
+    }
+  }
+
+  @keyframes track-y {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes track-x {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes marker-on {
+    from {
+      border-color: var(--line);
+      background: var(--surface);
+      color: var(--muted);
+    }
+  }
+
+  /* Product detail: text and preview side by side, alternating. */
+  .detail {
+    display: grid;
+    gap: clamp(4rem, 8vw, 7rem);
+  }
+
+  .detail-row {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .detail-text .t-lead {
+    margin-top: 1rem;
+    color: var(--muted);
+  }
+
+  .points {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+
+  .points li {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    padding-left: 1.6rem;
+  }
+
+  .points li::before {
+    content: '';
+    position: absolute;
+    top: 0.45em;
+    left: 0.15rem;
+    width: 0.75rem;
+    height: 0.4rem;
+    border-bottom: 2px solid var(--brand);
+    border-left: 2px solid var(--brand);
+    transform: rotate(-45deg);
+  }
+
+  .points .dev-point {
+    color: var(--muted);
+  }
+
+  .points .dev-point::before {
+    top: 0.7em;
+    height: 0;
+    border-left: 0;
+    border-color: var(--muted);
+    transform: none;
+  }
+
+  @media (width >= 56rem) {
+    .detail-row {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: clamp(3rem, 6vw, 5rem);
+    }
+
+    .detail-row.flip .detail-text {
+      order: 2;
+    }
+  }
+
+  /* Shared spacing between a section head and its content. */
+  .block-gap {
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .audience {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .audience .card {
+    padding: 1.5rem;
+  }
+
+  .audience :global(.icon),
+  .trust :global(.icon) {
+    color: var(--brand);
+  }
+
+  .audience h3 {
+    margin-top: 0.9rem;
+  }
+
+  .audience p {
+    margin-top: 0.4rem;
+    color: var(--muted);
+  }
+
+  .audience .more {
+    margin-top: 1rem;
+    font-weight: 500;
+  }
+
+  @media (width >= 48rem) {
+    .problem-grid,
+    .audience {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Data and trust. */
+  .trust-grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .trust .more {
+    margin-top: 1rem;
+    font-weight: 500;
+  }
+
+  .trust-points {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .trust-points li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .trust-points :global(.icon) {
+    margin-top: 0.15rem;
+  }
+
+  .trust-points p {
+    margin-top: 0.25rem;
+    color: var(--muted);
+  }
+
+  @media (width >= 64rem) {
+    .trust-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+
+    .trust-points {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+    }
+
+    .trust-points li {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+  }
+
+  /* Pricing teaser: one line and two buttons. */
+  .price-band {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .price-band .t-lead {
+    margin-top: 0.5rem;
+    color: var(--muted);
+  }
+
+  .price-band .buttons {
+    justify-content: flex-start;
+    margin-top: 0;
+  }
+
+  @media (width >= 56rem) {
+    .price-band {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+
+  .sbom-band {
+    background: var(--brand-tint);
+  }
+
+  .band-action {
+    margin-top: 1.75rem;
+  }
+
+  .row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+  }
+
+  .row-head a {
+    font-weight: 500;
+  }
+
+  /* Founder note: a letter, not a card. */
+  .note {
+    max-width: 44rem;
+  }
+
+  .note .t-lead {
+    margin-top: 1rem;
+  }
+
+  .signature {
+    margin-top: 1.25rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .note-email {
+    margin-top: 1rem;
+  }
+</style>

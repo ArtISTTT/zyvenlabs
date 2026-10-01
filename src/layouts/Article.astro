@@ -1,15 +1,13 @@
 ---
 /*
- * An article, set like a standards document. Each section's heading hangs in the margin column and,
- * on wide screens, stays pinned there while its section scrolls past: a running head, so the reader
- * always knows where they are. "The short version" sits under the lead. Procedures are numbered
- * entries with their fields in two columns. The page ends in a colophon (author, related, how to
- * get new articles) and the contact block. No script.
+ * An article: breadcrumb, one line of data, the title, then the text at a readable measure with the
+ * contents beside it on wide screens. "The short version" sits under the lead. Procedures are
+ * numbered entries. The page ends in the trial call to action and a colophon (author, related, how
+ * to get new articles). No script.
  */
 import '@/styles/prose.css';
 import Base from './Base.astro';
-import Contact from '@/components/Contact.astro';
-import Figure from '@/illustrations/Figure.astro';
+import TrialCta from '@/components/TrialCta.astro';
 import { ARTICLES_PATH, topicPath, wordCount } from '@/lib/articles';
 import { blockHtml } from '@/lib/blocks';
 import { formatDate } from '@/lib/dates';
@@ -75,7 +73,7 @@ const jsonLd = [
           )}
         </ol>
       </nav>
-      <p class="t-data data-line text-graphite">
+      <p class="data-line t-small text-muted">
         <span>{kinds[post.kind]}</span>
         <span class="labels">
           {post.topics.map((t) => (
@@ -116,7 +114,7 @@ const jsonLd = [
       </div>
       {showToc && (
         <nav class="toc col-margin" aria-label={articlePage.toc}>
-          <h2 class="t-small text-graphite">{articlePage.toc}</h2>
+          <h2 class="t-small text-muted">{articlePage.toc}</h2>
           <ol>
             {parts.map((item) => (
               <li>
@@ -132,18 +130,9 @@ const jsonLd = [
       <section class="grid-page part" aria-labelledby={section.id}>
         <h2 id={section.id} class="part-title" set:html={rich(section.heading)} />
         <div class="prose col-text part-body">
-          {section.blocks.map((block) =>
-            block.type === 'figure' ? (
-              <Figure
-                name={block.name}
-                id={`${section.id}-${block.name}`}
-                caption={block.caption}
-                class="longform-figure"
-              />
-            ) : (
-              <Fragment set:html={blockHtml(block)} />
-            ),
-          )}
+          {section.blocks.map((block) => (
+            <Fragment set:html={blockHtml(block)} />
+          ))}
         </div>
       </section>
     ))}
@@ -173,13 +162,19 @@ const jsonLd = [
           {post.sources.map((source) => (
             <li>
               <a href={source.url} rel="noopener" set:html={rich(source.label)} />
-              <span class="text-graphite">, {source.publisher}</span>
+              <span class="text-muted">, {source.publisher}</span>
               {source.verify && <Fragment set:html={`<!-- verify: ${source.verify} -->`} />}
             </li>
           ))}
         </ul>
       </div>
     </section>
+
+    <div class="grid-page part cta">
+      <div class="col-text">
+        <TrialCta place={`article-${post.slug}`} />
+      </div>
+    </div>
 
     <footer class="grid-page part colophon">
       <div class="prose col-text part-body">
@@ -208,18 +203,44 @@ const jsonLd = [
       </div>
     </footer>
   </article>
-
-  <Contact />
 </Base>
 
 <style>
   .post {
-    padding-top: clamp(2.5rem, 7vw, 6rem);
+    padding-block: clamp(3rem, 2rem + 5vw, 6rem) var(--section-y);
+  }
+
+  /* Two columns on wide screens: headings and contents on the left, text on the right. */
+  .grid-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 4rem;
+  }
+
+  .col-margin,
+  .col-text {
+    grid-column: 1;
+  }
+
+  @media (width >= 64rem) {
+    .grid-page {
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+
+    .col-margin {
+      grid-column: 1;
+    }
+
+    .col-text {
+      grid-column: 2;
+    }
   }
 
   /* The title block: breadcrumb, one line of data, the title. */
   .head {
-    margin-bottom: clamp(2rem, 5vw, 4rem);
+    margin-bottom: clamp(2rem, 5vw, 3.5rem);
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--line);
   }
 
   .crumbs,
@@ -228,140 +249,145 @@ const jsonLd = [
     grid-column: 1 / -1;
   }
 
+  .crumbs {
+    font-weight: 400;
+  }
+
   .crumbs ol {
     display: flex;
     flex-wrap: wrap;
-    column-gap: 0.6rem;
+    column-gap: 0.5rem;
   }
 
   .crumbs li + li::before {
-    content: '→';
-    content: '→' / '';
-    margin-right: 0.6rem;
-    color: var(--graphite);
+    content: '/';
+    content: '/' / '';
+    margin-right: 0.5rem;
+    color: var(--muted);
   }
 
   .crumbs a {
     display: inline-block;
-    padding-block: 0.5rem;
+    padding-block: 0.4rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .crumbs a:hover {
+    color: var(--ink);
   }
 
   .data-line {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
-    margin-block: 1rem 1.5rem;
+    gap: 0.25rem 1.25rem;
+    margin-block: 1rem 1.25rem;
+    font-weight: 400;
   }
 
   .labels {
     display: inline-flex;
-    gap: 0 0.9rem;
+    gap: 0 0.75rem;
+  }
+
+  .labels span {
+    color: var(--brand);
+    font-weight: 500;
   }
 
   .title {
-    font-size: var(--step-4);
-    letter-spacing: -0.018em;
+    max-width: 22em;
+    font-size: var(--text-hero);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
   }
 
-  @media (width >= 64rem) {
-    .title {
-      grid-column: 1 / span 10;
-    }
+  .opening .lead {
+    margin-top: 0;
+    font-size: var(--text-lead);
+    line-height: 1.6;
   }
 
-  /* The opening: lead and the short version in the text column, contents in the margin. */
   .opening .toc {
     margin-top: 2.5rem;
-    font-size: var(--step--1);
-    line-height: 1.4;
+    font-size: var(--text-small);
+  }
+
+  .toc h2 {
+    font-weight: 600;
   }
 
   .toc ol {
     display: grid;
     gap: 0.1rem;
     margin-top: 0.6rem;
+    border-left: 1px solid var(--line);
   }
 
   .toc a {
-    display: inline-block;
-    padding-block: 0.3rem;
-    text-decoration-color: transparent;
+    display: block;
+    margin-left: -1px;
+    padding: 0.35rem 0 0.35rem 0.9rem;
+    border-left: 2px solid transparent;
+    color: var(--muted);
+    line-height: 1.4;
+    text-decoration: none;
   }
 
   .toc a:hover {
-    text-decoration-color: var(--amber);
-    text-decoration-thickness: max(1.5px, 0.08em);
+    border-left-color: var(--brand);
+    color: var(--ink);
   }
 
   @media (width >= 64rem) {
     .opening .toc {
       grid-row: 1;
-      grid-column: 1 / span 3;
-      margin-top: 0.4rem;
+      grid-column: 1;
+      margin-top: 0.3rem;
     }
   }
 
-  /*
-   * The short version: set off between two rules, the way a standard sets off its scope. Items are
-   * not a sequence, so they carry a short dash, not numbers.
-   */
+  /* The short version: a tinted panel under the lead. Items are not a sequence: no numbers. */
   .short {
-    margin-top: 2.25rem;
-    padding-block: 1.25rem 1.4rem;
-    border-block: 1.25px solid var(--ink);
+    margin-top: 2rem;
+    padding: 1.25rem 1.5rem 1.4rem;
+    border-radius: var(--radius-card);
+    background: var(--subtle);
   }
 
   .prose .short-title {
     margin-top: 0;
-    font-size: var(--step--1);
-    line-height: 1.4;
-    color: var(--graphite);
+    color: var(--muted);
+    font-size: var(--text-small);
+    font-weight: 600;
   }
 
   .prose .short ul {
-    margin-top: 0.75rem;
-    padding-left: 1.4em;
-    list-style: none;
+    margin-top: 0.6rem;
+    padding-left: 1.2em;
   }
 
   .prose .short li {
-    position: relative;
-    line-height: 1.5;
+    line-height: 1.55;
   }
 
-  .prose .short li + li {
-    margin-top: 0.7em;
-  }
-
-  .short li::before {
-    content: '';
-    position: absolute;
-    top: 0.78em;
-    left: -1.4em;
-    width: 0.8em;
-    height: 1.25px;
-    background: var(--graphite);
-  }
-
-  /*
-   * Parts. A rule across the page opens each one. The heading takes the margin column, and on wide
-   * screens it stays pinned under the site header until its part has scrolled by.
-   */
+  /* Parts. A hairline opens each one; on wide screens the heading stays pinned on the left. */
   .part {
-    margin-top: clamp(3.5rem, 8vw, 6.5rem);
-    padding-top: clamp(1.5rem, 3vw, 2.25rem);
-    border-top: 1px solid var(--rule);
+    margin-top: clamp(3rem, 7vw, 5rem);
+    padding-top: clamp(1.5rem, 3vw, 2rem);
+    border-top: 1px solid var(--line);
   }
 
   .part-title {
     grid-column: 1 / -1;
-    font-size: var(--step-2);
+    font-size: var(--text-h2);
     line-height: 1.15;
+    letter-spacing: -0.015em;
     scroll-margin-top: calc(var(--header-h) + 1.5rem);
   }
 
   .part-body {
-    margin-top: 0.5rem;
+    margin-top: 0.75rem;
   }
 
   .part-body > :global(:first-child) {
@@ -373,20 +399,14 @@ const jsonLd = [
       position: sticky;
       top: calc(var(--header-h) + 1.75rem);
       align-self: start;
-      grid-column: 1 / span 4;
-      max-width: 17rem;
-      padding-right: 1rem;
+      grid-column: 1;
+      font-size: 1.375rem;
+      line-height: 1.3;
     }
 
     .part-body {
       margin-top: 0;
     }
-  }
-
-  /* Wide material may use the whole text column; prose keeps its measure. */
-  .part-body :global(figure.table),
-  .part-body :global(figure.code) {
-    max-width: none;
   }
 
   .prose.part-body {
@@ -400,71 +420,81 @@ const jsonLd = [
   .part-body > :global(.entry),
   .part-body > :global(dl),
   .faq > :global(.qa) {
-    max-width: var(--measure-long);
+    max-width: var(--measure);
   }
 
-  /*
-   * Entries: one step of a procedure. A large numeral in graphite (it is a sequence), the identifier
-   * in the mono, the claim as a plain line, then the fields in two columns: label, text.
-   */
+  .cta {
+    border-top: 0;
+  }
+
+  /* Entries: one step of a procedure. A numeral in a circle, the identifier in the mono, the claim,
+     then the fields. */
   .prose :global(.entry) {
-    margin-top: 3rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--rule);
+    margin-top: 2.5rem;
+    padding: 1.25rem 1.5rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
     scroll-margin-top: calc(var(--header-h) + 1.5rem);
   }
 
   .part-body > :global(.entry:first-child) {
-    margin-top: 1.5rem;
+    margin-top: 0.5rem;
   }
 
   .prose :global(.entry-head) {
     display: flex;
-    align-items: baseline;
-    gap: 1rem;
+    align-items: center;
+    gap: 0.75rem;
     margin-top: 0;
-    font-size: var(--step-0);
+    font-size: var(--text-body);
   }
 
   .prose :global(.entry-n) {
+    display: grid;
     flex: none;
-    min-width: 1.6ch;
-    font-family: var(--font-display);
-    font-size: var(--step-4);
-    font-variant-numeric: lining-nums tabular-nums;
-    line-height: 0.9;
-    letter-spacing: -0.03em;
-    color: var(--graphite);
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--brand);
+    color: var(--on-brand);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 400;
   }
 
   .prose :global(.entry-head code) {
     min-width: 0;
-    font-size: var(--step-0);
-    line-height: 1.35;
+    padding: 0;
+    background: none;
+    font-size: 0.95rem;
   }
 
   .prose :global(.entry-claim) {
-    margin-top: 0.9rem;
-    font-size: var(--step-1);
-    line-height: 1.4;
+    margin-top: 0.75rem;
+    font-size: var(--text-lead);
+    line-height: 1.45;
   }
 
   .prose :global(.fields) {
     display: block;
-    margin-top: 1.25rem;
+    margin-top: 1rem;
+    border-top: 0;
   }
 
   .prose :global(.fields > div) {
     display: grid;
     gap: 0.2rem;
-    padding-block: 0.9rem;
-    border-top: 1px solid var(--rule);
+    padding-block: 0.8rem;
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
   }
 
   .prose :global(.fields dt) {
-    font-size: var(--step--1);
+    color: var(--muted);
+    font-size: var(--text-small);
+    font-weight: 500;
     line-height: 1.6;
-    color: var(--graphite);
   }
 
   .prose :global(.fields dd) {
@@ -479,9 +509,8 @@ const jsonLd = [
     }
   }
 
-  /* Questions and answers: each pair its own block. */
   .faq :global(.qa + .qa) {
-    margin-top: 2.25rem;
+    margin-top: 2rem;
   }
 
   .prose.faq :global(h3) {
@@ -489,7 +518,7 @@ const jsonLd = [
   }
 
   .prose.faq :global(.qa p) {
-    margin-top: 0.6em;
+    margin-top: 0.5em;
   }
 
   .prose .sources,
@@ -500,7 +529,7 @@ const jsonLd = [
   }
 
   .sources {
-    font-size: var(--step--1);
+    font-size: var(--text-small);
     line-height: 1.5;
   }
 
@@ -512,9 +541,12 @@ const jsonLd = [
     margin-top: 0.3em;
   }
 
-  /* The colophon: who wrote it, what to read next, how to hear of the next one. */
   .colophon :global(.fields > div:first-child) {
     border-top: 0;
     padding-top: 0;
+  }
+
+  .text-muted {
+    color: var(--muted);
   }
 </style>

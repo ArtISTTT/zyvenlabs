@@ -1,24 +1,26 @@
-import { about as homeAbout, howWeWork } from './home';
 import { site } from './site';
 import type { PageMeta } from './types';
 
 export const meta: PageMeta = {
   path: '/about',
-  title: 'About Zyven Labs',
+  title: 'About Zyven Labs, the makers of Zyven Watch',
   description:
-    'Zyven Labs is an engineering company in Tbilisi building tooling for the EU Cyber Resilience Act and mandatory e-invoicing.',
-  ogTitle: 'Zyven Labs. Compliance tooling for EU product companies.',
-  lastModified: '2026-09-17',
+    'Zyven Labs is an engineering company in Tbilisi. We build Zyven Watch, vulnerability triage and VEX for products under the EU Cyber Resilience Act.',
+  ogTitle: 'Zyven Labs. Two engineers in Tbilisi.',
+  lastModified: '2026-10-01',
 };
 
 export const about = {
   h1: 'About Zyven Labs',
-  who: { title: 'Who we are', body: homeAbout.body },
-  now: {
-    title: 'What we do right now',
-    body: 'We are working with small and mid-sized product companies in Europe on two new regulatory obligations, the [Cyber Resilience Act](/cra) and [mandatory B2B e-invoicing](/e-invoicing). The first tools are in development, and we validate every piece of them with the companies they are for.',
+  lead: `We’re two engineers in Tbilisi, and we build Zyven Watch. ${site.legalName} is registered in ${site.registeredIn}; the work happens in ${site.teamLocation}.`,
+  before: {
+    title: 'What we built before',
+    body: 'A peer-to-peer delivery marketplace, which we built and ran, and a Slack-style collaboration tool with an extension system. Before that, customer-messaging and productivity products used by thousands of businesses.',
   },
-  how: { title: howWeWork.title, steps: howWeWork.steps },
+  why: {
+    title: 'Why the CRA',
+    body: 'The Cyber Resilience Act puts vulnerability handling on every company that sells a product with software in it in the EU, on fixed dates, with no exemption for size. Mature teams already have SBOMs and a triage process, and what hurts is the hours it takes and explaining the result to their own customers. Smaller teams have neither yet. Zyven Watch is for both: it decides what it can, explains why, and leaves the rest to a person.',
+  },
   company: {
     title: 'The company',
     facts: [
@@ -29,9 +31,5 @@ export const about = {
       { term: 'Based in', detail: site.teamLocation },
       { term: 'Contact', detail: site.email },
     ],
-  },
-  why: {
-    title: 'Why this, why now',
-    body: 'We picked these two regulations because they hit companies without a compliance department, on fixed dates, and the tools built for large enterprises don’t fit a team of ten. We’d rather find out we’re wrong in a twenty-minute call than after six months of building.',
   },
 };

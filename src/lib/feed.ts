@@ -26,10 +26,7 @@ export function articleHtml(article: Article): string {
   const parts = [`<p>${rich(article.lead)}</p>`];
   for (const section of article.sections) {
     parts.push(`<h2>${rich(section.heading)}</h2>`);
-    for (const block of section.blocks)
-      parts.push(
-        block.type === 'figure' ? `<p><em>${rich(block.caption)}</em></p>` : blockHtml(block),
-      );
+    for (const block of section.blocks) parts.push(blockHtml(block));
   }
   if (article.faq?.length) {
     parts.push(`<h2>${articlePage.faq}</h2>`);

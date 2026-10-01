@@ -12,8 +12,11 @@ const ARTICLES = (await readdir(path.join(OUT, 'articles')))
   .map((name) => `articles/${name}`);
 const PAGES = [
   'index.html',
+  'pricing.html',
+  'sbom-check.html',
+  'partners.html',
+  'security.html',
   'cra.html',
-  'e-invoicing.html',
   'articles.html',
   ...ARTICLES,
   'about.html',

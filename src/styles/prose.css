@@ -1,37 +1,38 @@
 /*
- * Long-form prose: the pillar pages (/cra, /e-invoicing) and the articles. Paragraphs, lists,
- * the drop cap, figures, code and tables. Everything is under `.prose`; the layouts add their own
- * structure around it. Imported by src/layouts/Longform.astro and src/layouts/Article.astro.
+ * Long-form prose: /cra and the articles. Paragraphs, lists, code, tables, entries. Everything is
+ * under `.prose`; the layouts add their own structure around it. Readable measure (~70ch), Plex
+ * Sans at 17 to 18px, code in Plex Mono on `subtle`.
  */
 .prose {
-  max-width: var(--measure-long);
-  line-height: 1.65;
+  max-width: var(--measure);
+  font-size: clamp(1.0625rem, 1.0417rem + 0.0926vw, 1.125rem);
+  line-height: 1.7;
 }
 
 .prose p,
 .prose ul,
 .prose ol,
 .prose dl {
-  margin-top: 1.15em;
+  margin-top: 1.1em;
 }
 
 .prose h2 {
-  margin-top: 2.6em;
-  font-size: var(--step-2);
+  margin-top: 2.4em;
+  font-size: var(--text-h2);
   line-height: 1.15;
+  letter-spacing: -0.015em;
   scroll-margin-top: calc(var(--header-h) + 1.5rem);
 }
 
 .prose h3 {
-  margin-top: 1.9em;
-  font-size: var(--step-1);
-  line-height: 1.25;
-  letter-spacing: -0.005em;
+  margin-top: 1.8em;
+  font-size: var(--text-h3);
+  line-height: 1.35;
 }
 
 .prose ul,
 .prose ol {
-  padding-left: 1.4em;
+  padding-left: 1.3em;
 }
 
 .prose ul {
@@ -43,60 +44,72 @@
 }
 
 .prose li + li {
-  margin-top: 0.5em;
+  margin-top: 0.45em;
 }
 
 .prose li::marker {
-  color: var(--graphite);
+  color: var(--brand);
 }
 
 .prose dl {
   display: grid;
-  gap: 0.9em;
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+
+.prose dl > div {
+  display: grid;
+  gap: 0.15rem 1.5rem;
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.prose dl dt {
+  font-weight: 600;
+}
+
+@media (width >= 40rem) {
+  .prose dl > div {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    align-items: baseline;
+  }
 }
 
 .prose em {
   font-style: italic;
 }
 
-/* Drop cap in the display serif. `initial-letter` where it exists, a float elsewhere. */
-.lead::first-letter {
-  float: left;
-  margin: 0.06em 0.1em 0 0;
-  font-family: var(--font-display);
-  font-size: 3.55em;
-  line-height: 0.82;
+.prose strong {
+  font-weight: 600;
 }
 
-@supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
-  .lead::first-letter {
-    float: none;
-    margin: 0 0.12em 0 0;
-    font-size: inherit;
-    line-height: inherit;
-    -webkit-initial-letter: 3;
-    initial-letter: 3;
-  }
-}
-
-.prose .longform-figure {
-  max-width: 34rem;
-  margin-block: 2.75em 2.25em;
+/* "Misconceptions we hear": the claim as a quote, the answer under it. */
+.prose .myth {
+  margin-top: 1.5em;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
 .prose .myth h3 {
-  font-style: italic;
+  margin-top: 0;
+  font-size: 1.0625rem;
 }
 
 .prose .myth p {
-  margin-top: 0.5em;
+  margin-top: 0.4em;
+  color: var(--muted);
 }
 
-/*
- * Code. A command in one block, what it printed in the next. No syntax colors: the mono and a
- * rule at the left edge are enough. Output hangs off a dashed rule, the drawings' sign for
- * something derived.
- */
+/* Inline code. */
+.prose :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--subtle);
+  font-size: 0.85em;
+}
+
+/* Code blocks: the command, then what it printed. */
 .prose figure.code {
   margin-top: 1.5em;
 }
@@ -106,64 +119,74 @@
 }
 
 .prose figure.code figcaption {
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  background: var(--subtle);
+  color: var(--muted);
   font-family: var(--font-mono);
-  font-size: var(--step--2);
-  line-height: 1.5;
-  letter-spacing: -0.01em;
-  color: var(--graphite);
+  font-size: 0.75rem;
 }
 
 .prose pre {
-  margin-top: 0.35rem;
-  padding: 0.75rem 0 0.75rem 1rem;
+  padding: 0.9rem 1rem;
   overflow-x: auto;
-  border-left: 1.25px solid var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--subtle);
   font-family: var(--font-mono);
-  font-size: var(--step--2);
+  font-size: 0.8125rem;
   line-height: 1.65;
-  letter-spacing: -0.01em;
   white-space: pre;
   tab-size: 2;
 }
 
+.prose figcaption + pre {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
 .prose figure.output pre {
-  border-left: 1.25px dashed var(--graphite);
+  border-style: dashed;
+  background: transparent;
 }
 
 .prose pre code {
   font-size: inherit;
-  letter-spacing: inherit;
 }
 
-/* Tables: hairlines between rows, headings in small caps, sideways scroll on a phone. */
+/* Tables: hairlines between rows, sideways scroll on a phone. */
 .prose figure.table {
-  margin-block: 2.25em 2em;
+  margin-block: 2em;
   scroll-margin-top: calc(var(--header-h) + 1.5rem);
 }
 
 .prose figure.table figcaption {
-  margin-bottom: 0.9rem;
-  font-size: var(--step--1);
-  line-height: 1.5;
-  color: var(--graphite);
+  margin-bottom: 0.75rem;
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 400;
 }
 
 .prose .table-scroll {
   overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
 .prose table {
   width: 100%;
   min-width: 36rem;
   border-collapse: collapse;
-  font-size: var(--step--1);
+  font-size: 0.9375rem;
   line-height: 1.5;
 }
 
 .prose th,
 .prose td {
-  padding: 0.7rem 1.25rem 0.7rem 0;
-  border-top: 1px solid var(--rule);
+  padding: 0.65rem 1rem;
+  border-top: 1px solid var(--line);
   font-weight: 400;
   text-align: left;
   vertical-align: top;
@@ -171,12 +194,13 @@
 
 .prose tbody th {
   min-width: 10rem;
+  font-weight: 500;
 }
 
 .prose thead th {
-  padding-top: 0;
   border-top: 0;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.03em;
-  color: var(--graphite);
+  background: var(--subtle);
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 500;
 }

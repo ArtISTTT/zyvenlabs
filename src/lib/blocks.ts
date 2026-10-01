@@ -1,12 +1,11 @@
 /**
  * HTML for long-form blocks, as strings. The page and the RSS feed both use this, so the feed's
- * full text is the page's text. Figures are Astro components and are drawn by the layout; the
- * feed shows their caption instead.
+ * full text is the page's text.
  */
 import { escapeHtml, plain, rich } from './rich';
 import type { LongformBlock } from '@content/types';
 
-export type TextBlock = Exclude<LongformBlock, { type: 'figure' }>;
+export type TextBlock = LongformBlock;
 
 const items = (tag: 'ul' | 'ol', list: string[]) =>
   `<${tag}>${list.map((item) => `<li>${rich(item)}</li>`).join('')}</${tag}>`;

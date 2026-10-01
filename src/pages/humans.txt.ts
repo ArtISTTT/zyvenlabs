@@ -19,8 +19,10 @@ export const GET: APIRoute = () => {
     '/* SITE */',
     `Last build: ${todayInBrussels()}`,
     'Language: English',
-    'No trackers, no cookies, no third-party scripts.',
-    'Typefaces: Literata (TypeTogether) and Martian Mono (Evil Martians), both under the SIL Open Font License.',
+    site.cloudflareAnalyticsToken
+      ? 'No cookies. Visits are counted by Cloudflare Web Analytics, which sets none.'
+      : 'No trackers, no cookies, no third-party scripts.',
+    'Typeface: IBM Plex Sans and IBM Plex Mono (IBM), under the SIL Open Font License.',
     '',
   ].join('\n');
   return new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

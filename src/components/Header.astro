@@ -1,6 +1,7 @@
 ---
 import Mark from './Mark.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import { app, appLink } from '@content/app';
 import { nav, site } from '@content/site';
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
 }
 
 const { path } = Astro.props;
+const items = nav(app.sbomCheckEnabled);
 // "page" on the page itself; "true" anywhere inside its section, e.g. on an article under /articles.
 const current = (href: string) =>
   path === href ? 'page' : href !== '/' && path.startsWith(`${href}/`) ? 'true' : undefined;
@@ -16,38 +18,47 @@ const current = (href: string) =>
 <div class="scroll-sentinel" data-scroll-sentinel aria-hidden="true"></div>
 
 <header class="site-header" data-header>
-  <div class="wrap flex h-(--header-h) items-center justify-between gap-4">
+  <div class="wrap bar">
     <a href="/" class="wordmark" aria-current={path === '/' ? 'page' : undefined}>
       <Mark />
-      {site.name}
+      <span>{site.name}</span>
     </a>
 
-    <div class="flex items-center gap-1 md:gap-6">
-      <nav aria-label="Primary" class="primary-nav">
-        <ul class="flex items-center gap-7">
-          {nav.map((item) => (
-            <li>
-              <a href={item.href} class="nav-link" aria-current={current(item.href)}>
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+    <nav aria-label="Primary" class="primary-nav">
+      <ul>
+        {items.map((item) => (
+          <li>
+            <a href={item.href} class="nav-link" aria-current={current(item.href)}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
 
+    <div class="actions">
       <ThemeToggle />
-
+      <a href={appLink(app.login, 'header-login')} class="nav-link login" rel="noopener">
+        Log in
+      </a>
+      <a
+        href={appLink(app.register, 'header')}
+        class="btn btn-primary btn-small trial"
+        rel="noopener"
+      >
+        Start free trial
+      </a>
       <button
         type="button"
-        class="menu-button menu-toggle js-only"
+        class="menu-button js-only"
         data-menu-open
         aria-haspopup="dialog"
         aria-controls="site-menu"
       >
         Menu
       </button>
-      {/* Without JavaScript the overlay cannot open, so the same word jumps to the footer links. */}
-      <a href="#footer-nav" class="menu-button menu-toggle no-js-only">
+      {/* Without JavaScript the sheet cannot open, so the same word jumps to the footer links. */}
+      <a href="#footer-nav" class="menu-button no-js-only">
         Menu
       </a>
     </div>
@@ -55,43 +66,44 @@ const current = (href: string) =>
 </header>
 
 <dialog id="site-menu" class="menu" aria-label="Menu" data-menu>
-  <div class="wrap flex h-full flex-col">
-    <div class="flex h-(--header-h) shrink-0 items-center justify-between">
-      <span class="wordmark" aria-hidden="true">
-        <Mark />
-        {site.name}
-      </span>
-      <button type="button" class="menu-button" data-menu-close>
-        Close
-      </button>
-    </div>
-    <nav aria-label="Menu" class="flex grow flex-col justify-center pb-16">
-      <ul class="flex flex-col gap-2">
-        {[{ label: 'Home', href: '/' }, ...nav].map((item) => (
-          <li>
-            <a href={item.href} class="menu-link" aria-current={current(item.href)}>
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-    <p class="pb-8">
-      <a href={`mailto:${site.email}`} class="mono">
-        {site.email}
-      </a>
-    </p>
+  <div class="menu-head">
+    <span class="wordmark" aria-hidden="true">
+      <Mark />
+      <span>{site.name}</span>
+    </span>
+    <button type="button" class="menu-button" data-menu-close>
+      Close
+    </button>
   </div>
+  <nav aria-label="Menu">
+    <ul class="menu-list">
+      {items.map((item) => (
+        <li>
+          <a href={item.href} class="menu-link" aria-current={current(item.href)}>
+            {item.label}
+          </a>
+        </li>
+      ))}
+      <li>
+        <a href={appLink(app.login, 'menu-login')} class="menu-link" rel="noopener">
+          Log in
+        </a>
+      </li>
+    </ul>
+  </nav>
+  <a href={appLink(app.register, 'menu')} class="btn btn-primary menu-trial" rel="noopener">
+    Start free trial
+  </a>
 </dialog>
 
 <style>
-  /* An 80px strip at the top of the page. When it scrolls out of view, the header gains its border. */
+  /* An 8px strip at the top of the page. When it scrolls out of view, the header gains its border. */
   .scroll-sentinel {
     position: absolute;
     top: 0;
     left: 0;
     width: 1px;
-    height: 80px;
+    height: 8px;
     pointer-events: none;
   }
 
@@ -100,49 +112,103 @@ const current = (href: string) =>
     top: 0;
     z-index: 40;
     border-bottom: 1px solid transparent;
+    background: color-mix(in srgb, var(--bg) 0%, transparent);
     transition:
-      border-color var(--dur-2) var(--ease-out),
-      background-color var(--dur-2) var(--ease-out);
+      border-color var(--dur-ui) var(--ease-out),
+      background-color var(--dur-ui) var(--ease-out);
   }
 
   .site-header[data-scrolled] {
-    border-bottom-color: var(--rule);
-    background: color-mix(in srgb, var(--paper) 86%, transparent);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    border-bottom-color: var(--line);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    backdrop-filter: saturate(1.4) blur(12px);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: var(--header-h);
   }
 
   .wordmark {
     display: inline-flex;
     align-items: center;
-    gap: 0.5em;
-    font-family: var(--font-display);
-    font-size: var(--step-1);
-    letter-spacing: -0.01em;
-    line-height: 1;
-    text-decoration: none;
+    gap: 0.55rem;
     padding-block: 0.5rem;
+    color: var(--ink);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .wordmark:hover {
+    color: var(--ink);
+  }
+
+  .wordmark :global(.logo-mark) {
+    height: 1.4em;
+  }
+
+  .primary-nav {
+    display: none;
+  }
+
+  .primary-nav ul {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
   }
 
   .nav-link {
-    display: inline-block;
-    padding-block: 0.6rem;
-    text-decoration-color: transparent;
-    transition: text-decoration-color var(--dur-1) var(--ease-out);
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding-inline: 0.7rem;
+    border-radius: var(--radius-control);
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      color var(--dur-hover) var(--ease-out),
+      background-color var(--dur-hover) var(--ease-out);
   }
 
-  .nav-link:hover,
+  .nav-link:hover {
+    background: var(--subtle);
+    color: var(--ink);
+  }
+
   .nav-link[aria-current] {
-    text-decoration-color: var(--amber);
-    text-decoration-thickness: max(1.5px, 0.08em);
+    color: var(--ink);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: auto;
+  }
+
+  .login,
+  .trial {
+    display: none;
+  }
+
+  .trial {
+    margin-left: 0.5rem;
   }
 
   .menu-button {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
-    padding-inline: 0.5rem;
+    padding-inline: 0.6rem;
     color: var(--ink);
+    font-weight: 500;
     text-decoration: none;
   }
 
@@ -150,59 +216,84 @@ const current = (href: string) =>
    * Visibility by breakpoint lives here, not in utility classes: scoped styles are unlayered and
    * always beat Tailwind's layered utilities, so one property must have one owner.
    */
-  .primary-nav {
-    display: none;
+  @media (width >= 40rem) {
+    .trial {
+      display: inline-flex;
+    }
   }
 
-  @media (width >= 48rem) {
-    .primary-nav {
-      display: block;
+  @media (width >= 64rem) {
+    .primary-nav,
+    .login {
+      display: inline-flex;
     }
 
-    .menu-toggle {
+    .menu-button {
       display: none;
     }
   }
 
+  /* The mobile sheet. */
   .menu {
     width: 100vw;
     height: 100dvh;
     max-width: none;
     max-height: none;
     margin: 0;
-    padding: 0;
+    padding: 0 var(--gutter) 2rem;
     border: 0;
-    background: var(--paper);
+    background: var(--bg);
     color: var(--ink);
+    flex-direction: column;
   }
 
   .menu[open] {
-    animation: menu-in var(--dur-2) var(--ease-out);
+    display: flex;
+    animation: menu-in var(--dur-ui) var(--ease-out);
   }
 
   .menu::backdrop {
-    background: var(--paper);
+    background: var(--bg);
+  }
+
+  .menu-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-h);
+  }
+
+  .menu nav {
+    flex: 1;
+    padding-top: 1.5rem;
+  }
+
+  .menu-list li {
+    border-bottom: 1px solid var(--line);
   }
 
   .menu-link {
-    display: inline-block;
-    padding-block: 0.25rem;
-    font-family: var(--font-display);
-    font-size: var(--step-4);
-    line-height: 1.15;
-    letter-spacing: -0.015em;
-    text-decoration-color: transparent;
+    display: block;
+    padding-block: 0.9rem;
+    color: var(--ink);
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
   }
 
-  .menu-link:hover,
   .menu-link[aria-current] {
-    text-decoration-color: var(--amber);
-    text-decoration-thickness: 3px;
+    color: var(--brand);
+  }
+
+  .menu-trial {
+    width: 100%;
   }
 
   @keyframes menu-in {
     from {
       opacity: 0;
+      transform: translateY(-8px);
     }
   }
 </style>

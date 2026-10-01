@@ -1,0 +1,394 @@
+---
+import Base from '@/layouts/Base.astro';
+import FeatureGrid from '@/components/FeatureGrid.astro';
+import { rich } from '@/lib/rich';
+import { faqPage, softwareApplication } from '@/lib/seo';
+import { app, appLink } from '@content/app';
+import { faq, formatEuro, meta, plans, pricingPage as page } from '@content/pricing';
+---
+
+<Base meta={meta} jsonLd={[softwareApplication(), faqPage(meta, faq)]}>
+  <section class="wrap head" aria-labelledby="pricing-title">
+    <h1 id="pricing-title" class="t-hero">
+      {page.h1}
+    </h1>
+    <p class="t-lead lead">{page.lead}</p>
+
+    {/* The switch needs JavaScript; without it, both prices show on every card. */}
+    <div class="switch js-only" role="radiogroup" aria-label={page.switch.label} data-period-switch>
+      <button type="button" role="radio" aria-checked="true" data-period="monthly">
+        {page.switch.monthly}
+      </button>
+      <button type="button" role="radio" aria-checked="false" data-period="yearly">
+        {page.switch.yearly} <span class="save">{page.switch.yearlyNote}</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="wrap plans-wrap" aria-label="Plans">
+    <ul class="plans" data-period="monthly">
+      {plans.map((plan) => (
+        <li class:list={['plan', plan.highlight && 'featured']}>
+          <div class="plan-head">
+            <h2 class="t-h3">{plan.name}</h2>
+            {plan.highlight && <span class="chip chip-brand">{plan.highlight}</span>}
+          </div>
+          <p class="fit">{plan.fit}</p>
+          <p class="price monthly">
+            <span class="amount">{formatEuro(plan.monthly)}</span>
+            <span class="per">{page.perMonth}</span>
+          </p>
+          <p class="price yearly">
+            <span class="amount">{formatEuro(plan.yearly)}</span>
+            <span class="per">{page.perYear}</span>
+          </p>
+          <dl class="limits">
+            <div>
+              <dt>{page.rows.products}</dt>
+              <dd class="mono">{plan.products}</dd>
+            </div>
+            <div>
+              <dt>{page.rows.findings}</dt>
+              <dd class="mono">{plan.findings.toLocaleString('en-US')}</dd>
+            </div>
+            <div>
+              <dt>{page.rows.seats}</dt>
+              <dd class="mono">{plan.seats ?? page.unlimited}</dd>
+            </div>
+          </dl>
+          <a
+            href={appLink(app.register, `pricing-${plan.id}`)}
+            class:list={['btn', plan.highlight ? 'btn-primary' : 'btn-secondary']}
+            rel="noopener"
+          >
+            {page.cta}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <ul class="notes">
+      {page.notes.map((note) => (
+        <li>{note}</li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section section-subtle" aria-labelledby="included-title">
+    <div class="wrap">
+      <h2 id="included-title" class="t-h2">
+        {page.includedTitle}
+      </h2>
+      <div class="block-gap">
+        <FeatureGrid />
+      </div>
+      <div class="pilot">
+        <div>
+          <h3 class="t-h3">{page.pilot.title}</h3>
+          <p>{page.pilot.body}</p>
+        </div>
+        <a href={page.pilot.link.href} class="btn btn-secondary">
+          {page.pilot.link.text}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="faq">
+    <div class="wrap faq-wrap">
+      <h2 id="faq" class="t-h2">
+        {page.faqTitle}
+      </h2>
+      <div class="faq">
+        {faq.map((item) => (
+          <details>
+            <summary>
+              <h3>{item.q}</h3>
+            </summary>
+            <p set:html={rich(item.a)} />
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '@/scripts/pricing';
+</script>
+
+<style>
+  .head {
+    padding-top: clamp(3rem, 2rem + 5vw, 6rem);
+    text-align: center;
+  }
+
+  .lead {
+    max-width: 40rem;
+    margin: 1.25rem auto 0;
+    color: var(--muted);
+  }
+
+  .switch {
+    display: inline-flex;
+    gap: 0.25rem;
+    margin-top: 2rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--subtle);
+  }
+
+  .switch button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 1.1rem;
+    border-radius: var(--radius-pill);
+    color: var(--muted);
+    font-weight: 500;
+    transition:
+      background-color var(--dur-ui) var(--ease-out),
+      color var(--dur-ui) var(--ease-out),
+      box-shadow var(--dur-ui) var(--ease-out);
+  }
+
+  .switch button[aria-checked='true'] {
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgb(15 27 45 / 0.08);
+    color: var(--ink);
+  }
+
+  .save {
+    color: var(--brand);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .plans-wrap {
+    padding-block: clamp(2.5rem, 5vw, 3.5rem) var(--section-y);
+  }
+
+  .plans {
+    display: grid;
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .plan {
+    display: flex;
+    flex-direction: column;
+    padding: 1.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  .featured {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 1px var(--brand);
+  }
+
+  .plan-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .fit {
+    margin-top: 0.4rem;
+    color: var(--muted);
+  }
+
+  /* Two lines for every plan's fit line, so the prices line up across the cards. */
+  @media (width >= 56rem) {
+    .fit {
+      min-height: 3.2em;
+    }
+  }
+
+  .price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .amount {
+    font-size: 2.5rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .per {
+    color: var(--muted);
+  }
+
+  /* With JavaScript, only the chosen period shows; the change rolls the number in. */
+  :global(html.js) .plans[data-period='monthly'] .yearly,
+  :global(html.js) .plans[data-period='yearly'] .monthly {
+    display: none;
+  }
+
+  :global(html:not(.js)) .yearly {
+    margin-top: 0.4rem;
+  }
+
+  :global(html:not(.js)) .yearly .amount {
+    font-size: 1.25rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .price .amount {
+      animation: roll 360ms var(--ease-out);
+    }
+  }
+
+  @keyframes roll {
+    from {
+      opacity: 0;
+      transform: translateY(0.3em);
+    }
+  }
+
+  .limits {
+    display: grid;
+    margin-block: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .limits > div {
+    display: flex;
+    justify-content: space-between;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .limits dt {
+    color: var(--muted);
+  }
+
+  .plan .btn {
+    margin-top: auto;
+  }
+
+  .notes {
+    display: grid;
+    gap: 0.4rem;
+    max-width: 44rem;
+    margin: 2rem auto 0;
+    color: var(--muted);
+    font-size: var(--text-small);
+    font-weight: 400;
+    text-align: center;
+  }
+
+  @media (width >= 56rem) {
+    .plans {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .block-gap {
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .pilot {
+    display: grid;
+    gap: 1.25rem;
+    align-items: center;
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  .pilot p {
+    margin-top: 0.3rem;
+    color: var(--muted);
+  }
+
+  @media (width >= 48rem) {
+    .pilot {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+
+  .faq-wrap {
+    display: grid;
+    gap: 2rem;
+  }
+
+  @media (width >= 64rem) {
+    .faq-wrap {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 4rem;
+    }
+  }
+
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+
+  details:first-child {
+    border-top: 1px solid var(--line);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary h3 {
+    font-size: var(--text-body);
+    font-weight: 600;
+  }
+
+  summary::after {
+    content: '';
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.25rem;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: rotate(45deg);
+    transition: transform var(--dur-ui) var(--ease-out);
+  }
+
+  details[open] summary::after {
+    transform: rotate(-135deg);
+  }
+
+  details p {
+    max-width: var(--measure);
+    padding-bottom: 1.25rem;
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] p {
+      animation: open 240ms var(--ease-out);
+    }
+  }
+
+  @keyframes open {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+</style>

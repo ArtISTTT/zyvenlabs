@@ -34,6 +34,9 @@
 	# Clean URLs. The build emits /cra.html; the canonical address is /cra.
 	redir /index.html / 301
 	redir /home / 301
+	# E-invoicing was dropped on 1 October 2026; the site covers the CRA only.
+	redir /e-invoicing / 301
+	redir /e-invoicing.html / 301
 	@html path_regexp html ^(.+)\.html$
 	redir @html {re.html.1} 301
 	try_files {path} {path}.html

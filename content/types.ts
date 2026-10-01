@@ -28,9 +28,6 @@ export interface PageMeta {
   translations?: Partial<Record<Lang, string>>;
 }
 
-/** Drawings that content can ask for by name. Each one is a component in src/illustrations. */
-export type FigureName = 'device' | 'invoice' | 'clock' | 'corners';
-
 export interface LongformSection {
   id: string;
   heading: string;
@@ -44,7 +41,6 @@ export type LongformBlock =
   | { type: 'ol'; items: Rich[] }
   | { type: 'dl'; items: { term: string; detail: Rich }[] }
   | { type: 'myth'; claim: string; answer: Rich }
-  | { type: 'figure'; name: FigureName; caption: Rich }
   /** A command or a file, set in the mono. `label` names it: a file name, or "Shell". */
   | { type: 'code'; code: string; label?: string }
   /** What the command in the block before it printed. Labelled "Output". */

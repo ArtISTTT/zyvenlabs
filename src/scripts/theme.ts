@@ -26,7 +26,7 @@ function toggle() {
   } catch {
     // Private mode or storage disabled: the choice lasts for this page view.
   }
-  const color = next === 'dark' ? '#0d2748' : '#f2f4f7';
+  const color = next === 'dark' ? '#121a26' : '#ffffff';
   for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
     meta.setAttribute('content', color);
   }

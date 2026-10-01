@@ -1,5 +1,7 @@
 import { plain } from './rich';
-import { site } from '@content/site';
+import { app } from '@content/app';
+import { currency, plans } from '@content/pricing';
+import { product, site } from '@content/site';
 import type { ISODate, PageMeta, Rich } from '@content/types';
 
 const ORG_ID = `${site.url}/#organization`;
@@ -10,7 +12,7 @@ export const absoluteUrl = (path: string) => new URL(path, site.url).href;
 export const canonicalUrl = (meta: PageMeta) => absoluteUrl(meta.path === '/' ? '/' : meta.path);
 
 /**
- * "/" becomes "home", "/e-invoicing" becomes "e-invoicing", "/articles/x" becomes "articles/x".
+ * "/" becomes "home", "/pricing" becomes "pricing", "/articles/x" becomes "articles/x".
  * Used for OG image file names.
  */
 export const slugOf = (meta: PageMeta) => (meta.path === '/' ? 'home' : meta.path.slice(1));
@@ -42,6 +44,34 @@ export function website() {
     url: site.url,
     inLanguage: 'en',
     publisher: { '@id': ORG_ID },
+  };
+}
+
+/** Zyven Watch, with one offer per plan (monthly price, VAT excluded). */
+export function softwareApplication() {
+  return {
+    '@type': 'SoftwareApplication',
+    '@id': `${site.url}/#product`,
+    name: product.name,
+    applicationCategory: 'SecurityApplication',
+    operatingSystem: 'Web',
+    url: site.url,
+    installUrl: app.register,
+    publisher: { '@id': ORG_ID },
+    offers: plans.map((plan) => ({
+      '@type': 'Offer',
+      name: `${product.name} ${plan.name}`,
+      price: plan.monthly.toFixed(2),
+      priceCurrency: currency,
+      url: absoluteUrl('/pricing'),
+      priceSpecification: {
+        '@type': 'UnitPriceSpecification',
+        price: plan.monthly.toFixed(2),
+        priceCurrency: currency,
+        unitCode: 'MON',
+        valueAddedTaxIncluded: false,
+      },
+    })),
   };
 }
 

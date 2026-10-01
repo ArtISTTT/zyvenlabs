@@ -1,0 +1,107 @@
+---
+/*
+ * A CycloneDX VEX entry in the shape the app exports. Lines appear one after another as the
+ * snippet scrolls into view; the justification line is marked, because it is the answer.
+ */
+import PreviewWindow from './PreviewWindow.astro';
+import { vexSnippet } from '@content/demo';
+
+const lines = vexSnippet.split('\n');
+const tokenize = (line: string) =>
+  line
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/("[^"]+")(\s*:)/g, '<span class="k">$1</span>$2')
+    .replace(/:\s*("[^"]*")/g, ': <span class="s">$1</span>')
+    .replace(/:\s*(\d+(?:\.\d+)?)/g, ': <span class="n">$1</span>');
+---
+
+<PreviewWindow title="vex-demo-1.4.2.cdx.json">
+  <div class="vex">
+    <pre class="code"><code>{lines.map((line, i) => (
+    <span
+      class:list={['line', /justification|"state"/.test(line) && 'mark']}
+      style={`--l:${i}`}
+      set:html={tokenize(line) || ' '}
+    />
+  ))}</code></pre>
+  </div>
+</PreviewWindow>
+
+<style>
+  .vex {
+    view-timeline: --vex block;
+  }
+
+  .code {
+    margin: 0;
+    padding: 0.9rem 0;
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.7;
+    counter-reset: line;
+  }
+
+  .line {
+    display: block;
+    padding-inline: 1rem 1rem;
+    white-space: pre;
+    counter-increment: line;
+  }
+
+  .line::before {
+    content: counter(line);
+    display: inline-block;
+    width: 1.75rem;
+    margin-right: 0.75rem;
+    color: var(--muted);
+    opacity: 0.6;
+    text-align: right;
+  }
+
+  .mark {
+    background: var(--ok-tint);
+    box-shadow: inset 2px 0 0 var(--ok);
+  }
+
+  .code :global(.k) {
+    color: var(--ink);
+  }
+
+  .code :global(.s) {
+    color: var(--brand);
+  }
+
+  .code :global(.n) {
+    color: var(--signal);
+  }
+
+  @media (width < 30rem) {
+    .code {
+      font-size: 0.6875rem;
+    }
+
+    .line::before {
+      width: 1.25rem;
+      margin-right: 0.5rem;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .line {
+        animation: line-in linear both;
+        animation-timeline: --vex;
+        animation-range: entry calc(20% + var(--l) * 4%) entry calc(40% + var(--l) * 4%);
+      }
+    }
+  }
+
+  @keyframes line-in {
+    from {
+      opacity: 0;
+      transform: translateX(-6px);
+    }
+  }
+</style>

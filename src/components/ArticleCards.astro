@@ -1,0 +1,88 @@
+---
+import { formatDate } from '@/lib/dates';
+import { articles } from '@content/articles';
+import { kinds } from '@content/writing';
+
+interface Props {
+  limit?: number;
+}
+
+const { limit = 3 } = Astro.props;
+const list = articles.slice(0, limit);
+---
+
+<ul class="cards">
+  {list.map((a) => (
+    <li class="card">
+      <p class="meta t-small">
+        <span>{kinds[a.kind]}</span>
+        <span>{a.readingMinutes} min</span>
+        <time datetime={a.published}>{formatDate(a.published)}</time>
+      </p>
+      <h3 class="t-h3">
+        <a href={a.meta.path} class="stretched">
+          {a.h1}
+        </a>
+      </h3>
+      <p class="desc">{a.meta.description}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
+  }
+
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    transition: border-color var(--dur-hover) var(--ease-out);
+  }
+
+  .card:hover {
+    border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    color: var(--muted);
+  }
+
+  h3 {
+    margin-top: 0.75rem;
+  }
+
+  .stretched {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .stretched::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .stretched:focus-visible {
+    outline: none;
+  }
+
+  .stretched:focus-visible::after {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  .desc {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+</style>

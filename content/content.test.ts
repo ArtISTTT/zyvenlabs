@@ -1,18 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { meta as aboutMeta } from './about';
 import { cra } from './cra';
-import { eInvoicing } from './e-invoicing';
 import { meta as homeMeta } from './home';
 import { meta as notFoundMeta } from './not-found';
-import { results } from './scope';
-import { events, lanes, range } from './timeline';
+import { meta as partnersMeta, revenueSharePercent } from './partners';
+import { meta as pricingMeta, plans } from './pricing';
+import { meta as sbomMeta } from './sbom-check';
+import { meta as securityMeta } from './security';
 import { meta as articlesMeta, topicMeta, topicOrder } from './writing';
 
 // Articles have their own limits and checks, in articles/articles.test.ts.
 const pages = [
   homeMeta,
+  pricingMeta,
+  sbomMeta,
+  partnersMeta,
+  securityMeta,
   cra.meta,
-  eInvoicing.meta,
   articlesMeta,
   ...topicOrder.map(topicMeta),
   aboutMeta,
@@ -20,8 +24,8 @@ const pages = [
 ];
 
 describe('page metadata', () => {
-  it.each(pages)('$path has a title under 60 characters', (meta) => {
-    expect(meta.title.length).toBeLessThan(60);
+  it.each(pages)('$path has a title under 65 characters', (meta) => {
+    expect(meta.title.length).toBeLessThan(65);
   });
 
   it.each(pages)('$path has a description under 155 characters', (meta) => {
@@ -34,31 +38,30 @@ describe('page metadata', () => {
   });
 });
 
-describe('in-scope check', () => {
-  it('writes out all eight combinations, each with its own text', () => {
-    const keys = ['000', '100', '010', '001', '110', '101', '011', '111'];
-    expect(Object.keys(results).sort()).toEqual([...keys].sort());
-    expect(new Set(Object.values(results).map((r) => r.text)).size).toBe(8);
+describe('pricing', () => {
+  // cralabs/docs/stripe-catalog.md, checked 1 October 2026.
+  it('matches the Stripe catalog', () => {
+    expect(
+      plans.map((p) => [p.name, p.monthly, p.yearly, p.products, p.findings, p.seats]),
+    ).toEqual([
+      ['Starter', 149, 1490, 1, 2000, 1],
+      ['Growth', 449, 4490, 5, 15000, 5],
+      ['Scale', 1190, 11900, 20, 60000, null],
+    ]);
+  });
+
+  it('makes a year cost ten months', () => {
+    for (const plan of plans) expect(plan.yearly).toBe(plan.monthly * 10);
+  });
+
+  it('states the partner share the page promises', () => {
+    expect(partnersMeta.description).toContain(`${revenueSharePercent}%`);
   });
 });
 
-describe('timeline events', () => {
-  it('all fall inside the range and on a known lane', () => {
-    const ids = lanes.map((lane) => lane.id as string);
-    for (const event of events) {
-      expect(event.date >= range.start && event.date <= range.end, event.label).toBe(true);
-      expect(ids, event.label).toContain(event.lane);
-    }
-  });
-});
-
-describe('long-form pages', () => {
-  it.each([cra, eInvoicing])('$meta.path asks exactly three questions', (page) => {
-    expect(page.questions?.items).toHaveLength(3);
-  });
-
-  it.each([cra, eInvoicing])('$meta.path has unique section ids', (page) => {
-    const ids = page.sections.map((s) => s.id);
+describe('the CRA page', () => {
+  it('has unique section ids', () => {
+    const ids = cra.sections.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 });

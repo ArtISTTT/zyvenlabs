@@ -1,0 +1,59 @@
+---
+/**
+ * The site's icons, by name: Lucide at 20px with a 1.75 stroke, in brand or muted (DESIGN.md).
+ * Only the icons listed here are bundled.
+ */
+import Cpu from '@lucide/astro/icons/cpu';
+import Database from '@lucide/astro/icons/database';
+import EyeOff from '@lucide/astro/icons/eye-off';
+import FileBraces from '@lucide/astro/icons/file-braces';
+import FileText from '@lucide/astro/icons/file-text';
+import Globe from '@lucide/astro/icons/globe';
+import Handshake from '@lucide/astro/icons/handshake';
+import Keyboard from '@lucide/astro/icons/keyboard';
+import ListChecks from '@lucide/astro/icons/list-checks';
+import Lock from '@lucide/astro/icons/lock';
+import AppWindow from '@lucide/astro/icons/app-window';
+import Radar from '@lucide/astro/icons/radar';
+import Scale from '@lucide/astro/icons/scale';
+import Server from '@lucide/astro/icons/server';
+import Timer from '@lucide/astro/icons/timer';
+import Users from '@lucide/astro/icons/users';
+
+const icons = {
+  'app-window': AppWindow,
+  cpu: Cpu,
+  database: Database,
+  'eye-off': EyeOff,
+  'file-braces': FileBraces,
+  'file-text': FileText,
+  globe: Globe,
+  handshake: Handshake,
+  keyboard: Keyboard,
+  'list-checks': ListChecks,
+  lock: Lock,
+  radar: Radar,
+  scale: Scale,
+  server: Server,
+  timer: Timer,
+  users: Users,
+} as const;
+
+export type IconName = keyof typeof icons;
+
+interface Props {
+  name: IconName;
+  class?: string;
+  size?: number;
+}
+
+const { name, class: className, size = 20 } = Astro.props;
+const Component = icons[name];
+---
+
+<Component
+  {...(className ? { class: className } : {})}
+  size={size}
+  stroke-width={1.75}
+  aria-hidden="true"
+/>

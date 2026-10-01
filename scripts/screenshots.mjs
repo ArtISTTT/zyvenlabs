@@ -36,7 +36,9 @@ function serve() {
   const server = http.createServer((req, res) => {
     const { pathname } = new URL(req.url, 'http://localhost');
     let file = path.join(OUT, pathname.endsWith('/') ? `${pathname}index.html` : pathname);
-    if (!existsSync(file) && existsSync(`${file}.html`)) file += '.html';
+    // /articles/<slug> is both a page (<slug>.html) and a folder of its files: prefer the page.
+    if ((!existsSync(file) || statSync(file).isDirectory()) && existsSync(`${file}.html`))
+      file += '.html';
     if (!existsSync(file) || statSync(file).isDirectory()) {
       res.statusCode = 404;
       file = path.join(OUT, '404.html');
@@ -83,56 +85,47 @@ async function run(shots) {
   server.close();
 }
 
-// Every section of the home page and every long-form figure, 2 viewports x 2 themes.
-const SECTIONS = [
-  { name: '01-hero', url: '/' },
-  { name: '02-timeline', url: '/', scrollTo: '#timeline', desktopScrollBy: 900 },
-  { name: '03-focus-cra', url: '/', scrollTo: 'article.area', scrollBy: -40 },
-  {
-    name: '04-focus-e-invoicing',
-    url: '/',
-    scrollTo: 'article.area + article.area',
-    scrollBy: -40,
-  },
-  { name: '05-how-we-work', url: '/', scrollTo: '#how-we-work', scrollBy: -20 },
-  {
-    name: '06-in-scope',
-    url: '/',
-    scrollTo: '#in-scope',
-    scrollBy: -20,
-    run: "document.querySelector('#scope-q1-yes').click(); document.querySelector('#scope-q2-yes').click();",
-  },
-  { name: '07-about', url: '/', scrollTo: '#about', scrollBy: -40 },
-  { name: '08-contact', url: '/', scrollTo: '#contact', scrollBy: -40 },
-  {
-    name: '09-cra-reporting-clock',
-    url: '/cra',
-    scrollTo: '#reporting ~ .longform-figure, #reporting',
-    figure: 0,
-  },
-  { name: '10-cra-device', url: '/cra', figure: 1 },
-  { name: '11-e-invoicing-invoice', url: '/e-invoicing', figure: 0 },
-  { name: '12-e-invoicing-four-corners', url: '/e-invoicing', figure: 1 },
+// Every page, full length, at 1440 x 900 and 390 x 844, light and dark (PROMPT-05, section 10).
+const PAGES = [
+  { name: 'home', url: '/' },
+  { name: 'pricing', url: '/pricing' },
+  { name: 'sbom-check', url: '/sbom-check' },
+  { name: 'partners', url: '/partners' },
+  { name: 'security', url: '/security' },
+  { name: 'cra', url: '/cra' },
+  { name: 'articles', url: '/articles' },
+  { name: 'article', url: '/articles/vex-justification-which-one' },
+  { name: 'about', url: '/about' },
+  { name: '404', url: '/no-such-page' },
 ];
 
-const SETS = {
-  visuals: SECTIONS.flatMap((section) =>
+const matrix = (pages, dir, extra = {}) =>
+  pages.flatMap((page) =>
     Object.keys(VIEWPORTS).flatMap((viewport) =>
       ['light', 'dark'].map((theme) => ({
-        file: `docs/visuals/${section.name}-${viewport}-${theme}.png`,
-        url: section.url,
+        file: `${dir}/${page.name}-${viewport}-${theme}.png`,
+        url: page.url,
         viewport,
         theme,
-        scrollTo: section.figure === undefined ? section.scrollTo : undefined,
-        scrollBy:
-          (section.scrollBy ?? 0) + (viewport === 'desktop' ? (section.desktopScrollBy ?? 0) : 0),
-        run:
-          section.figure === undefined
-            ? section.run
-            : `document.querySelectorAll('.longform-figure')[${section.figure}].scrollIntoView({ block: 'center', behavior: 'instant' })`,
+        fullPage: true,
+        // Let the hero's load sequence finish, and scroll the page once so that scroll-driven
+        // reveals reach their end state before the full-page capture.
+        run: 'window.scrollTo(0, document.body.scrollHeight); window.scrollTo(0, 0);',
+        settle: 4500,
+        ...extra,
       })),
     ),
+  );
+
+const SETS = {
+  v5: matrix(PAGES, 'docs/visuals/v5'),
+  // One page of the set again, by name: `npm run shots v5-page article`.
+  'v5-page': matrix(
+    PAGES.filter((p) => p.name === process.argv[3]),
+    'docs/visuals/v5',
   ),
+  // One page, for a quick look while building: `npm run shots one /pricing`.
+  one: matrix([{ name: 'one', url: process.argv[3] ?? '/' }], '.shots'),
 };
 
 const set = SETS[process.argv[2]];

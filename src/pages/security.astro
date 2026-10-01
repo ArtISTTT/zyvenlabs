@@ -1,0 +1,165 @@
+---
+import Base from '@/layouts/Base.astro';
+import TrialCta from '@/components/TrialCta.astro';
+import { app } from '@content/app';
+import { meta, security as page } from '@content/security';
+---
+
+<Base meta={meta}>
+  <div class="wrap page">
+    <header class="head">
+      <h1 class="t-hero">{page.h1}</h1>
+      <p class="t-lead lead">{page.lead}</p>
+    </header>
+
+    <div class="layout">
+      <nav class="toc" aria-label="On this page">
+        <ol>
+          {page.sections.map((s) => (
+            <li>
+              <a href={`#${s.id}`}>{s.title}</a>
+            </li>
+          ))}
+          <li>
+            <a href="#paperwork">{page.paperwork.title}</a>
+          </li>
+        </ol>
+      </nav>
+
+      <div class="body">
+        {page.sections.map((s) => (
+          <section class="part" aria-labelledby={s.id}>
+            <h2 id={s.id} class="t-h3">
+              {s.title}
+            </h2>
+            <ul>
+              {s.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+
+        <section class="part" aria-labelledby="paperwork">
+          <h2 id="paperwork" class="t-h3">
+            {page.paperwork.title}
+          </h2>
+          <ul class="docs">
+            {page.paperwork.links.map((link) => (
+              <li>
+                <a href={app.legal[link.key]} rel="noopener">
+                  {link.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div class="cta">
+          <TrialCta place="security" />
+        </div>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-block: clamp(3rem, 2rem + 5vw, 6rem) var(--section-y);
+  }
+
+  .head {
+    max-width: 48rem;
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .lead {
+    margin-top: 1.25rem;
+    color: var(--muted);
+  }
+
+  .layout {
+    display: grid;
+    gap: 2rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .toc ol {
+    display: grid;
+    gap: 0.1rem;
+    border-left: 1px solid var(--line);
+    font-size: var(--text-small);
+  }
+
+  .toc a {
+    display: block;
+    margin-left: -1px;
+    padding: 0.35rem 0 0.35rem 0.9rem;
+    border-left: 2px solid transparent;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    border-left-color: var(--brand);
+    color: var(--ink);
+  }
+
+  @media (width >= 64rem) {
+    .layout {
+      grid-template-columns: 15rem minmax(0, 1fr);
+      gap: 4rem;
+    }
+
+    .toc {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      align-self: start;
+    }
+  }
+
+  .body {
+    max-width: var(--measure);
+  }
+
+  .part + .part {
+    margin-top: 2.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .part ul {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .part li {
+    position: relative;
+    padding-left: 1.25rem;
+  }
+
+  .part li::before {
+    content: '';
+    position: absolute;
+    top: 0.7em;
+    left: 0;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--brand);
+  }
+
+  .docs li::before {
+    display: none;
+  }
+
+  .docs li {
+    padding-left: 0;
+  }
+
+  .cta {
+    margin-top: 3.5rem;
+  }
+</style>

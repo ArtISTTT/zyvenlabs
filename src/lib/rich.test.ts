@@ -41,8 +41,8 @@ describe('rich', () => {
   });
 
   it('wraps dates inside link text', () => {
-    expect(rich('[due 1 Jan 2027](/e-invoicing)')).toBe(
-      '<a href="/e-invoicing">due <time datetime="2027-01-01">1 Jan 2027</time></a>',
+    expect(rich('[due 1 Jan 2027](/cra)')).toBe(
+      '<a href="/cra">due <time datetime="2027-01-01">1 Jan 2027</time></a>',
     );
   });
 

@@ -1,0 +1,174 @@
+---
+import Base from '@/layouts/Base.astro';
+import EmailCopy from '@/components/EmailCopy.astro';
+import { meta, partners as page, revenueSharePercent } from '@content/partners';
+---
+
+<Base meta={meta}>
+  <section class="wrap hero" aria-labelledby="partners-title">
+    <div class="hero-text">
+      <h1 id="partners-title" class="t-hero">
+        {page.h1}
+      </h1>
+      <p class="t-lead lead">{page.lead}</p>
+      <p class="actions">
+        <a href={page.cta.href} class="btn btn-primary">
+          {page.cta.text}
+        </a>
+      </p>
+    </div>
+    <div class="share" aria-hidden="true">
+      <span class="num">
+        {revenueSharePercent}
+        <span class="pct">%</span>
+      </span>
+      <span class="share-label">of what each referred client pays, for as long as they pay</span>
+    </div>
+  </section>
+
+  <section class="section section-subtle" aria-labelledby="benefits">
+    <div class="wrap">
+      <h2 id="benefits" class="t-h2">
+        {page.benefits.title}
+      </h2>
+      <ul class="benefits">
+        {page.benefits.items.map((item) => (
+          <li class="card">
+            <h3 class="t-h3">{item.title}</h3>
+            <p>{item.body}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="fit">
+    <div class="wrap two">
+      <div>
+        <h2 id="fit" class="t-h2">
+          {page.fit.title}
+        </h2>
+        <ul class="fit">
+          {page.fit.items.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </div>
+      <div class="card start">
+        <h2 class="t-h3">{page.how.title}</h2>
+        <p>{page.how.body}</p>
+        <p class="email">
+          <EmailCopy />
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+    padding-block: clamp(3rem, 2rem + 5vw, 6rem) var(--section-y);
+  }
+
+  .lead {
+    max-width: 38rem;
+    margin-top: 1.25rem;
+    color: var(--muted);
+  }
+
+  .actions {
+    margin-top: 2rem;
+  }
+
+  .share {
+    display: grid;
+    gap: 0.75rem;
+    padding: 2rem;
+    border-radius: var(--radius-card);
+    background: var(--brand-tint);
+  }
+
+  .num {
+    color: var(--brand);
+    font-size: clamp(4.5rem, 3rem + 6vw, 8rem);
+    font-weight: 600;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+
+  .pct {
+    font-size: 0.5em;
+    letter-spacing: 0;
+  }
+
+  .share-label {
+    max-width: 18rem;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  @media (width >= 56rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 4rem;
+    }
+  }
+
+  .benefits {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .benefits .card {
+    padding: 1.5rem;
+  }
+
+  .benefits p,
+  .start p {
+    margin-top: 0.4rem;
+    color: var(--muted);
+  }
+
+  @media (width >= 48rem) {
+    .benefits {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .two {
+    display: grid;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  @media (width >= 56rem) {
+    .two {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 4rem;
+    }
+  }
+
+  .fit {
+    display: grid;
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .fit li {
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--line);
+    font-weight: 500;
+  }
+
+  .start {
+    padding: 1.75rem;
+  }
+
+  .email {
+    margin-top: 1.25rem;
+  }
+</style>

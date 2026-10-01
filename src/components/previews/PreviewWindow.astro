@@ -1,0 +1,79 @@
+---
+/**
+ * The frame every product preview sits in: an app window with a title bar and a "Demo" tag.
+ * Decorative (aria-hidden); each use puts a text alternative next to it.
+ */
+interface Props {
+  title: string;
+  class?: string;
+}
+
+const { title, class: className } = Astro.props;
+---
+
+<div class:list={['window', className]} aria-hidden="true">
+  <div class="bar">
+    <span class="lights">
+      <i></i>
+      <i></i>
+      <i></i>
+    </span>
+    <span class="title">{title}</span>
+    <span class="demo">Demo</span>
+  </div>
+  <slot />
+</div>
+
+<style>
+  .window {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-preview);
+    color: var(--ink);
+    text-align: left;
+    line-height: 1.45;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 2.5rem;
+    padding-inline: 0.9rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--subtle);
+    font-size: 0.75rem;
+  }
+
+  .lights {
+    display: flex;
+    gap: 6px;
+  }
+
+  .lights i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+
+  .title {
+    overflow: hidden;
+    flex: 1;
+    color: var(--muted);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .demo {
+    padding: 0 0.4rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--muted);
+    font-size: 0.6875rem;
+    font-weight: 500;
+  }
+</style>

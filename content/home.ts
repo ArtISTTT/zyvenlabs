@@ -1,100 +1,171 @@
 import { site } from './site';
-import type { ISODate, PageMeta, Rich } from './types';
+import type { ISODate, PageMeta } from './types';
 
 export const meta: PageMeta = {
   path: '/',
-  title: 'Zyven Labs: tooling for the CRA and EU e-invoicing',
+  title: 'Zyven Watch — CRA vulnerability triage, VEX and report drafts',
   description:
-    'Zyven Labs builds tooling for product companies facing the EU Cyber Resilience Act and mandatory B2B e-invoicing, and talks to them before writing code.',
-  ogTitle: 'New EU rules just landed on small product companies.',
-  lastModified: '2026-09-27',
+    'Zyven Watch matches your SBOM against new vulnerabilities daily, decides which ones apply and why, and gives you VEX for your customers. 14 days free.',
+  ogTitle: 'Know which vulnerabilities actually affect your product.',
+  lastModified: '2026-10-01',
 };
 
 export const hero = {
-  eyebrow: 'Zyven Labs · Tbilisi · Compliance tooling for EU product companies',
-  /** The headline is one sentence of fact (set roman) and one of response (set italic). */
-  headline: {
-    fact: 'New EU rules just landed on small product companies.',
-    answer: 'We’re building the tools they’ll need, and asking them first.',
-  },
-  sub: 'We build tooling for hardware and software makers facing the Cyber Resilience Act and mandatory e-invoicing, and we talk to them before we write code. If we emailed you, this page is why.',
-  primary: { label: 'Read how we work', href: '#how-we-work' },
-  /** The large day count. Once the date has passed, the number gives way to the `passed` sentence. */
-  countdown: {
-    date: '2027-12-11' as ISODate,
-    label: 'days until full CRA application',
-    passed: 'Full CRA application: in force since',
-  },
+  eyebrow: 'For the EU Cyber Resilience Act',
+  h1: 'Know which vulnerabilities actually affect your product.',
+  lead: 'Zyven Watch checks your product’s components against new vulnerabilities every day, decides which ones really apply, and explains why. You review only what it isn’t sure about, and your customers get a VEX document that answers their question.',
+  primary: 'Start free trial',
+  sbomCheck: 'Check your SBOM free',
+  founder: 'Talk to the founder',
+  facts: ['14 days free, no card', 'EU-hosted', 'No source code needed'],
+  previewAlt:
+    'A review queue for a demo product with six findings from old Java libraries. Log4Shell in log4j-core 2.14.1 is on the CISA known-exploited list, waits for review and has a 24-hour deadline running. Two findings were closed automatically as not affected, with confidence 0.95 and 0.96; one is affected; one waits for review; one was reviewed by a person.',
 };
 
 /**
- * The status strip under the hero. The countdown to full CRA application is not here: the hero
- * shows it as the large number. Values are computed at build time and corrected in the
- * browser once a day. `pending` says what to show while the date is still ahead: a day count
- * or the date. Once the date has passed, every item reads "in force since <date>".
+ * The deadline strip under the hero. Values are computed at build time and corrected in the
+ * browser once a day (src/scripts/status.ts).
  */
-export const status: { label: string; date: ISODate; pending: 'countdown' | 'date' }[] = [
-  { label: 'CRA reporting duty', date: '2026-09-11', pending: 'date' },
-  { label: 'Germany e-invoicing (issuing)', date: '2027-01-01', pending: 'date' },
-  { label: 'France SMEs', date: '2027-09-01', pending: 'date' },
-];
-
-export const timelineIntro = {
-  title: 'Regulation timeline',
-  range: 'January 2025 to December 2028',
-  hint: 'January 2025 to December 2028. Scroll to move through it, or use the arrow keys.',
-};
-
-export const focus: {
+export const deadlines: {
   label: string;
-  body: Rich;
-  link: { text: string; href: string };
-  /** The drawing shown beside the text. Names are defined in src/illustrations/Figure.astro. */
-  figure: 'device' | 'invoice';
+  date: ISODate;
+  pending: 'countdown' | 'date';
 }[] = [
-  {
-    label: 'Cyber Resilience Act',
-    body: 'Since 11 September 2026, manufacturers must report actively exploited vulnerabilities to ENISA within 24 hours. From December 2027, every product with digital elements sold in the EU needs an SBOM, a documented vulnerability handling process, a security update policy and a technical file. That includes firmware in a sensor, a desktop plug-in with an installer, and a commercial product built on an open-source core. We’re asking hardware and software vendors without a compliance department how they plan to handle it.',
-    link: { text: 'What we’re learning about the CRA', href: '/cra' },
-    figure: 'device',
-  },
-  {
-    label: 'Mandatory e-invoicing',
-    body: 'XRechnung, ZUGFeRD, Factur-X and Peppol are becoming the only legal way to invoice businesses: Belgium since January 2026, France from September 2026, Germany from January 2027. Stripe, Paddle and most SaaS billing stacks don’t produce these formats. We’re asking SaaS companies and online sellers what they’ll do about it.',
-    link: { text: 'What we’re learning about e-invoicing', href: '/e-invoicing' },
-    figure: 'invoice',
-  },
+  { label: '24-hour reporting of exploited vulnerabilities', date: '2026-09-11', pending: 'date' },
+  { label: 'Full CRA application on 11 Dec 2027', date: '2027-12-11', pending: 'countdown' },
 ];
 
-export const howWeWork = {
-  title: 'How we work',
-  steps: [
-    'We read the regulation and the guidance, not the summaries.',
-    'We find companies clearly in scope and write to a named person. Three questions, no pitch.',
-    'Twenty minutes on a call, or a reply by email. Both are fine.',
-    'Everyone who talks to us gets the summary of what we heard from everyone else.',
-    'If enough people say the same thing hurts, we build that. If they don’t, we don’t.',
+export const problem = {
+  title:
+    'Hundreds of new vulnerabilities a week. Most don’t affect you. Someone still has to decide.',
+  cards: [
+    {
+      title: 'Noise',
+      body: 'A scanner lists every CVE in every dependency. Your engineers spend hours proving that most of them don’t apply.',
+    },
+    {
+      title: 'The 24-hour clock',
+      body: 'Since 11 September 2026, an actively exploited vulnerability in your product must be reported within 24 hours of you knowing about it.',
+    },
+    {
+      title: 'Your customers ask',
+      body: 'OEMs, distributors and buyers want to know, in writing, whether they’re affected. A VEX document is that answer.',
+    },
   ],
 };
 
-/** The three newest articles, title and description, between "How we work" and "About". */
-export const writing = {
-  title: 'What we’re writing',
+export const how = {
+  id: 'how-it-works',
+  title: 'How it works',
+  intro:
+    'One SBOM in. Every day after that, a decision for each new vulnerability, and a short list for you.',
+  steps: [
+    {
+      title: 'Add your product',
+      body: 'Upload an SBOM in CycloneDX (1.4 to 1.6) or SPDX (2.2, 2.3) JSON.',
+      dev: 'Code context from your CI',
+    },
+    {
+      title: 'We watch it every day',
+      body: 'Every new advisory from OSV and the CISA KEV list is matched against your components.',
+    },
+    {
+      title: 'Each match gets a decision',
+      body: 'Is it the same component, is the vulnerable code used, can it be exploited here? Sure: closed with a reason. Unsure: your review queue. Known-exploited: never closed automatically.',
+    },
+    {
+      title: 'You get the answer in writing',
+      body: 'VEX in CycloneDX for every product version. Exploited vulnerabilities get a 24-hour timer. You file with ENISA yourself: their platform has no API.',
+      dev: 'CSAF and CRA report drafts',
+    },
+  ],
+};
+
+export const detail = {
+  decisions: {
+    title: 'Decisions you can check',
+    body: 'Every decision shows the three answers, how confident the model is in each, and the justification that goes into the VEX. Agree with one key, or override it with a comment. Known-exploited findings and anything scored CVSS 9 or higher are never closed automatically.',
+    points: [
+      'Thresholds you can tune per organisation',
+      'Every decision in an audit log',
+      'Re-evaluate when your product changes',
+    ],
+    previewAlt:
+      'A finding card for CVE-2021-44228 in log4j-core 2.14.1. Is it the same component: yes, confidence 0.98. Is the vulnerable code used: yes, 0.91. Can it be exploited here: yes, 0.86. Result: affected, update to 2.17.1. It is on the KEV list, so it waits for review.',
+  },
+  vex: {
+    title: 'An answer for your customers',
+    body: 'When an OEM asks whether Log4Shell or the next one affects your device, send them the VEX: a machine-readable statement per product version, with the reason for every “not affected”. Their scanners read it, and the question doesn’t come back.',
+    points: [
+      'CycloneDX 1.6 JSON, per product version',
+      'Decided by the model or a person, and it says which',
+    ],
+    dev: ['CSAF 2.0 VEX', 'Trust page and customer notices'],
+    previewAlt:
+      'A CycloneDX 1.6 VEX entry: CVE-2022-25857 in snakeyaml 1.30, state not affected, justification code not reachable, with the detail that the product parses only its signed config bundle, decided by the model.',
+  },
+};
+
+export const includedSection = {
+  title: 'What’s included',
+  intro: 'In every plan, from the first day of the trial.',
+};
+
+export const audiences = {
+  title: 'Who it’s for',
+  cards: [
+    {
+      title: 'Hardware and IoT makers',
+      body: 'Firmware on FreeRTOS, Zephyr, embedded Linux and vendor SDKs, where one vulnerable library ships in every device.',
+    },
+    {
+      title: 'Software vendors',
+      body: 'Desktop applications, plug-ins, self-hosted products, and the cloud backends they depend on, sold in the EU.',
+    },
+    {
+      title: 'CRA consultants and firmware studios',
+      body: 'Keep your clients’ vulnerability handling running after the project ends, and earn a share of what they pay.',
+      link: { text: 'Partner with us', href: '/partners' },
+    },
+  ],
+};
+
+export const trust = {
+  title: 'Your data stays in the EU',
+  points: [
+    { title: 'Servers in the Netherlands', body: 'Application, database and backups in the EU.' },
+    { title: 'No source code', body: 'We work from your SBOM. We never store source code.' },
+    {
+      title: 'Published paperwork',
+      body: 'A data processing agreement and the full sub-processor list.',
+    },
+  ],
+  link: { text: 'How we handle your data', href: '/security' },
+};
+
+export const pricingTeaser = {
+  title: 'From €149 a month.',
+  body: '14 days free, no card. Every plan has every feature.',
+  link: { text: 'See pricing', href: '/pricing' },
+};
+
+export const sbomBand = {
+  title: 'Not ready for a trial? Check one SBOM for free.',
+  body: 'See what’s in it, what’s missing, and which known vulnerabilities it carries. No sign-up.',
+  link: { text: 'Check your SBOM', href: '/sbom-check' },
+};
+
+export const latest = {
+  title: 'From the articles',
   link: { text: 'All articles', href: '/articles' },
 };
 
-const founders = site.cofounderFirstName
-  ? `${site.founder} and ${site.cofounderFirstName}`
-  : site.founder;
-
-export const about = {
-  title: 'About',
-  body: `Zyven Labs is an engineering company in Tbilisi, founded by ${founders}. Before this we built and ran a peer-to-peer delivery marketplace and a Slack-style collaboration tool with an extension system, and worked on customer-messaging and productivity products used by thousands of businesses. We work with companies across the EU in ${site.languages}.`,
-  link: { text: 'More about us', href: '/about' },
+export const founderNote = {
+  title: 'Talk to the people who build it',
+  body: `We’re two engineers in Tbilisi. If you make hardware and want a guided pilot, or just want to see whether this fits your process, write to me directly. I answer within a day.`,
+  signature: `${site.founder}, founder`,
 };
 
 export const contact = {
-  title: 'Talk to us.',
-  body: `If we wrote to you, reply to the email. If we didn’t, write to ${site.email}. We answer within a day.`,
   copy: { idle: 'Copy', done: 'Copied', label: 'Copy the email address' },
 };

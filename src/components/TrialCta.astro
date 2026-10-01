@@ -1,0 +1,76 @@
+---
+/*
+ * The closing call to action on content pages: start the trial, or check an SBOM (while the free
+ * check is off, write to the founder instead).
+ */
+import { app, appLink } from '@content/app';
+import { site } from '@content/site';
+
+interface Props {
+  /** Goes into `ref=site-<place>`. */
+  place: string;
+  title?: string;
+  body?: string;
+}
+
+const {
+  place,
+  title = 'Zyven Watch does this every day for your product.',
+  body = 'Upload an SBOM, and every new vulnerability gets a decision and a reason. You review only what’s uncertain.',
+} = Astro.props;
+---
+
+<aside class="cta" aria-label="Try Zyven Watch">
+  <div>
+    <p class="title">{title}</p>
+    <p class="body">{body}</p>
+  </div>
+  <div class="actions">
+    <a href={appLink(app.register, place)} class="btn btn-primary" rel="noopener">
+      Start free trial
+    </a>
+    {app.sbomCheckEnabled ? (
+      <a href="/sbom-check" class="btn btn-secondary">
+        Check your SBOM free
+      </a>
+    ) : (
+      <a href={`mailto:${site.email}`} class="btn btn-secondary">
+        Talk to the founder
+      </a>
+    )}
+  </div>
+  <p class="facts">14 days free, no card · EU-hosted · No source code needed</p>
+</aside>
+
+<style>
+  .cta {
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 4vw, 2.25rem);
+    border: 1px solid color-mix(in srgb, var(--brand) 25%, var(--line));
+    border-radius: var(--radius-card);
+    background: var(--brand-tint);
+  }
+
+  .title {
+    font-size: var(--text-h3);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .body {
+    margin-top: 0.4rem;
+    color: var(--muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .facts {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+</style>

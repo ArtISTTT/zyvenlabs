@@ -6,3 +6,7 @@
 
 /index.html   /   301
 /home         /   301
+
+# E-invoicing was dropped on 1 October 2026; the site covers the CRA only.
+/e-invoicing        /   301
+/e-invoicing.html   /   301

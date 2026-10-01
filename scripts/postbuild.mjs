@@ -4,8 +4,13 @@
 // The Content-Security-Policy allows scripts from this origin only. The one inline script the
 // site needs (it applies the saved theme before first paint) is allowed by its SHA-256 hash, which
 // is computed here from the built HTML, so editing that script never leaves the policy stale.
-// Inline styles are allowed: Astro inlines small stylesheets, and the timeline positions its
-// events with style attributes.
+// Inline styles are allowed: Astro inlines small stylesheets, and components pass values to CSS
+// through style attributes.
+//
+// Two third-party origins are added only when the built pages use them:
+//   - the app's API (connect-src), once the free SBOM check is switched on (content/app.ts);
+//   - Cloudflare Web Analytics (script-src and connect-src), once its token is set (content/site.ts).
+// The Caddy server sends one policy for every page, so they are site-wide, not per page.
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -26,8 +31,16 @@ async function htmlFiles(dir) {
 
 const INLINE_SCRIPT = /<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g;
 const hashes = new Set();
+const connect = new Set();
+const scripts = new Set();
 for (const file of await htmlFiles(OUT)) {
   const html = await readFile(file, 'utf8');
+  const api = /data-sbom-check[^>]*data-api="(https:\/\/[^/"]+)/.exec(html)?.[1];
+  if (api) connect.add(api);
+  if (html.includes('https://static.cloudflareinsights.com/beacon.min.js')) {
+    scripts.add('https://static.cloudflareinsights.com');
+    connect.add('https://cloudflareinsights.com');
+  }
   for (const [, attrs, body] of html.matchAll(INLINE_SCRIPT)) {
     if (/type="application\/ld\+json"/.test(attrs)) continue; // data, not executed
     hashes.add(`'sha256-${createHash('sha256').update(body).digest('base64')}'`);
@@ -36,11 +49,11 @@ for (const file of await htmlFiles(OUT)) {
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' ${[...hashes].sort().join(' ')}`.trim(),
+  `script-src 'self' ${[...scripts, ...[...hashes].sort()].join(' ')}`.trim(),
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self' ${[...connect].sort().join(' ')}`.trim(),
   "manifest-src 'self'",
   "base-uri 'self'",
   "form-action 'none'",

@@ -11,6 +11,7 @@ if (!existsSync(path.join(OUT, 'index.html')))
   throw new Error('out/ is empty. Run `npm run build` first.');
 
 const SITE = 'https://zyvenlabs.com';
+const APP = 'https://app.zyvenlabs.com';
 const SUFFIX = ' — Zyven Labs';
 
 function walk(dir: string): string[] {
@@ -123,9 +124,20 @@ describe.each(pages)('$route', ({ route, html }) => {
     expect(existsSync(path.join(OUT, image.slice(SITE.length))), image).toBe(true);
   });
 
+  it('never links to /e-invoicing, which redirects home', () => {
+    expect(anchors(html).filter((a) => a.href.startsWith('/e-invoicing'))).toEqual([]);
+  });
+
+  it('adds a ref to every link into the app', () => {
+    for (const { href } of anchors(html).filter((a) => a.href.startsWith(APP))) {
+      if (new URL(href).pathname.startsWith('/legal/')) continue;
+      expect(new URL(href).searchParams.get('ref'), href).toMatch(/^site-[a-z0-9-]+$/);
+    }
+  });
+
   it('parses its structured data', () => {
     expect(jsonLd(html).length).toBeGreaterThan(0);
-    if (route !== '/404')
+    if (route !== '/404' && !html.includes('<meta name="robots" content="noindex"'))
       expect(html).toMatch(/<link rel="canonical" href="https:\/\/zyvenlabs\.com/);
   });
 });
@@ -183,6 +195,18 @@ describe.each(articlePages)('article $route', ({ route, html }) => {
     expect(readFileSync(path.join(OUT, 'articles/rss.xml'), 'utf8')).toContain(
       `<link>${SITE}${route}</link>`,
     );
+  });
+});
+
+describe('titles and descriptions', () => {
+  const indexable = pages.filter((p) => !/<meta name="robots" content="noindex"/.test(p.html));
+  const title = (html: string) => decode(/<title>([^<]*)<\/title>/.exec(html)?.[1] ?? '');
+  const description = (html: string) =>
+    decode(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '');
+
+  it('are unique across every indexable page', () => {
+    expect(new Set(indexable.map((p) => title(p.html))).size).toBe(indexable.length);
+    expect(new Set(indexable.map((p) => description(p.html))).size).toBe(indexable.length);
   });
 });
 
