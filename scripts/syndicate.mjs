@@ -76,6 +76,12 @@ function block(b) {
       return `*Output*\n\n${fence(b.code, 'text')}`;
     case 'table':
       return table(b);
+    case 'entry':
+      return [
+        `### ${b.n}. \`${b.name}\``,
+        md(b.claim),
+        ...b.fields.map((f) => `**${md(f.term)}.** ${md(f.detail)}`),
+      ].join('\n\n');
     default:
       throw new Error(`No Markdown for block type ${b.type}`);
   }

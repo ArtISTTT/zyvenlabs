@@ -487,8 +487,14 @@ export const article: Article = {
     },
   ],
   related: [
-    { text: 'The CRA’s reporting clock: 24 hours, 72 hours, 14 days', href: '/cra#reporting' },
-    { text: 'Check whether the CRA applies to your product', href: '/cra#scope' },
+    {
+      text: 'Does this CVE affect my firmware? Four questions first',
+      href: '/articles/does-this-cve-affect-my-firmware',
+    },
+    {
+      text: 'CSAF or CycloneDX VEX: what to publish for the CRA',
+      href: '/articles/csaf-vs-cyclonedx-vex-for-cra',
+    },
   ],
   files: [{ name: 'vex-decision-table.csv', table: 'decision' }],
 };

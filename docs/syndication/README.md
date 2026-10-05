@@ -16,6 +16,7 @@ Republish 7 to 14 days after the article goes live on zyvenlabs.com, and record 
 `docs/placements.md`. Medium's import tool and Hashnode's `canonical` field take the same text.
 LinkedIn gets a 300-word excerpt and a link, not the full text.
 
-| Article                       | File                                   | Ready to post                                       |
-| ----------------------------- | -------------------------------------- | --------------------------------------------------- |
-| `vex-justification-which-one` | `vex-justification-which-one.devto.md` | After one check: open the EUR-Lex link in a browser |
+| Article                            | File                                        | Ready to post                                       |
+| ---------------------------------- | ------------------------------------------- | --------------------------------------------------- |
+| `vex-justification-which-one`      | `vex-justification-which-one.devto.md`      | After one check: open the EUR-Lex link in a browser |
+| `does-this-cve-affect-my-firmware` | `does-this-cve-affect-my-firmware.devto.md` | After one check: open the EUR-Lex link in a browser |

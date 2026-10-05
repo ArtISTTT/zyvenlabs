@@ -41,7 +41,7 @@ For a sense of how they are used in practice: Oracle’s July 2026 Critical Patc
 
 ### 1. `component_not_present`
 
-**Claims.** The component is not in the product at all.
+The component is not in the product at all.
 
 **Evidence.** The SBOM of the exact release, and a search showing the component is not in the image under another name. An SBOM lists what your tooling found. A TLS library inside a Wi-Fi vendor’s SDK, or a copy of zlib compiled into a bootloader, is exactly what it misses.
 
@@ -56,9 +56,9 @@ arm-zephyr-eabi-nm build/zephyr/zephyr.elf | grep -E ' (inflate|deflate)'
 
 ### 2. `vulnerable_code_not_present`
 
-**Claims.** The component is in the product, but the code that carries the vulnerability is not. It was configured out, or never compiled. One of CISA’s own examples will be familiar from firmware: the compiler has stripped out the relevant function.
+The component is in the product, but the code that carries the vulnerability was configured out or never compiled.
 
-**Evidence.** The build configuration of that release, and the image to confirm it. For Zephyr that is `build/zephyr/.config` and the symbol table of `zephyr.elf`. For a library with its own configuration header, such as Mbed TLS, it is the header your build actually used.
+**Evidence.** The build configuration of that release, and the image to confirm it. For Zephyr that is `build/zephyr/.config` and the symbol table of `zephyr.elf`. For a library with its own configuration header, such as Mbed TLS, it is the header your build actually used. One of CISA’s own examples is familiar from firmware: the compiler has stripped out the relevant function.
 
 **Where it applied.** Mbed TLS, `CVE-2022-35409`, a buffer overread in DTLS ClientHello parsing, in every version up to 2.28.0 and 3.1.0. The advisory says a DTLS server “with `MBEDTLS_SSL_DTLS_CLIENT_PORT_REUSE` enabled will read past the end of the message”, and that turning the option off avoids the vulnerability. The code behind it is compiled only when the option is defined. Upstream’s default configuration defines it. Zephyr 3.1 and 3.2 shipped Mbed TLS 3.1.0 with their own default header, `config-tls-generic.h`, which turns DTLS on when `CONFIG_MBEDTLS_DTLS` is set and never defines the option. A Zephyr 3.1 DTLS server built from that header has the component, at an affected version, and not the code.
 
@@ -79,7 +79,7 @@ With Bluetooth off, the second command prints `# CONFIG_BT is not set`, the form
 
 ### 3. `vulnerable_code_not_in_execute_path`
 
-**Claims.** The vulnerable code is in the product, but it can never run: nothing calls it, or the branch that holds it is never taken.
+The vulnerable code is in the product, but it can never run: nothing calls it, or the branch that holds it is never taken.
 
 **Evidence.** Every way into the vulnerable code, and why none of them is taken. CISA warns that “a single path of execution should not be assumed since the attacker may be able to divert the path of execution”, and CSAF’s definition includes “non-anticipated states of the product”. Direct calls are the easy part. In firmware, functions are also reached through tables: callbacks, driver API structures, and Zephyr’s shell commands and `SYS_INIT` hooks, which register a function by placing a pointer to it in a linker section. Nothing calls such a function by name, and it runs anyway.
 
@@ -96,7 +96,7 @@ This finds direct calls, not a pointer to the function stored in a table. One de
 
 ### 4. `vulnerable_code_cannot_be_controlled_by_adversary`
 
-**Claims.** The vulnerable code runs, but an attacker cannot control it to exploit the vulnerability “without exploiting at least one other vulnerability”, in CISA’s words.
+The vulnerable code runs, but an attacker cannot control it to exploit the vulnerability “without exploiting at least one other vulnerability”, in CISA’s words.
 
 **Evidence.** Where the input comes from, and why an attacker cannot influence it without breaking something else first: it is compiled into the image, it sits in memory an attacker cannot write, or it is signed with a key the attacker does not have and verified before the vulnerable code sees it. The argument rests on the threat model, so cite the part of the product’s cybersecurity risk assessment that rules the attacker out ([Article 13](https://eur-lex.europa.eu/eli/reg/2024/2847/oj)).
 
@@ -106,9 +106,9 @@ This finds direct calls, not a pointer to the function stored in a table. One de
 
 ### 5. `inline_mitigations_already_exist`
 
-**Claims.** An attacker can reach and trigger the vulnerable code, and something built into the product still stops the exploit. CISA sets the bar in three parts: the protections “cannot be subverted by the attacker and cannot be configured or disabled by the user”, and they “completely prevent exploitation based on known attack vectors”.
+An attacker can reach and trigger the vulnerable code, and something built into the product still stops the exploit.
 
-**Evidence.** What the protection is, why it stops each known way of exploiting the flaw, and why no configuration disables it. The clearest case is a check in front of the vulnerable function that rejects every input the exploit needs: your protocol parser caps a length field below what the overflow requires, and there is no other path in.
+**Evidence.** CISA sets the bar in three parts: the protections “cannot be subverted by the attacker and cannot be configured or disabled by the user”, and they “completely prevent exploitation based on known attack vectors”. So: what the protection is, why it stops each known way of exploiting the flaw, and why no configuration disables it. The clearest case is a check in front of the vulnerable function that rejects every input the exploit needs: your protocol parser caps a length field below what the overflow requires, and there is no other path in.
 
 **Where it applied.** Oracle’s July 2026 CSAF uses it eight times. For `CVE-2025-8869` the impact statement next to the flag is the definition from the CSAF standard, word for word: “Built-in inline controls or mitigations prevent an adversary from leveraging the vulnerability.” That says which justification applies, not why. The OpenVEX specification warns about this one in particular: “History is littered with examples of mitigation bypasses.”
 

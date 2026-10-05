@@ -168,3 +168,81 @@ What is true instead, read from Zephyr's source at v3.6.0, v3.7.0, v4.4.2 and ma
 Not done: a real build. The draft and `tools/zephyr-sbom-enrich` wait for one run on a Zephyr v4.4.2
 tree (the script's tests use synthetic fixtures shaped after `zspdx/writer.py`, validated with
 `pyspdxtools`, and its output validates against the CycloneDX 1.6 schema).
+
+# Source check, 5 October 2026: articles 4.4 and 4.5
+
+Research pass against primary sources (advisory API, Zephyr source at v4.4.1, the Official Journal
+text via the Publications Office, the Commission guidance PDF, the OASIS, CycloneDX and OpenVEX
+specifications, tool documentation). Citation markers were removed where the quote was confirmed
+verbatim, as for 4.1. Not a legal read.
+
+## 4.4, `does-this-cve-affect-my-firmware` (published)
+
+- **GHSA-fqhf-6v24-4px2 / CVE-2026-13214** (GitHub advisory API): range `>= 4.3.0, < 4.4.2`,
+  patched 4.4.2, critical, CVSS 3.1 9.8 (AV:N/PR:N), CWE-787, published 24 August 2026; the
+  advisory text on `parse_getconfig_msg()`, `skey[CISTR50]`, `strcpy()`, the WebSocket to the
+  central system and the reader thread; fix commit afbf880b (`strncpy`, `CISTR50 - 1`).
+- **Zephyr v4.4.1 source:** `subsys/net/lib/CMakeLists.txt:24` `add_subdirectory_ifdef(CONFIG_OCPP
+ocpp)`; `subsys/net/lib/ocpp/Kconfig` (`config OCPP`, bool, EXPERIMENTAL, depends on
+  JSON_LIBRARY and WEBSOCKET_CLIENT, no default); `ocpp_j.c:723` static `parse_getconfig_msg`,
+  referenced only from the static table `ocpp_json_parser[]` (`:852`, entry `:859`), exported by
+  `ocpp_parser_init()`; chain `ocpp_init()` (`ocpp.c:694`, no SYS_INIT) → `ocpp_parser_init` →
+  `ocpp_upstream_init` → `k_thread_create(... ocpp_wsreader ...)` (`:575`) → `ocpp_wsreader` →
+  `ocpp_process_server_msg` (`:312`) → `parse_rpc_msg` → `fn = ctx->pfn[pdu]` (`:345`) →
+  `char skey[CISTR50]` (`:348`) → `fn(ui->recv_buf, skey)` (`:390-393`).
+- **Build artifacts:** `.config` and `include/generated/zephyr/autoconf.h`
+  (`cmake/modules/kconfig.cmake:12,81`); map file written unconditionally
+  (`cmake/linker/ld/target.cmake:127`, copied to `zephyr.map`); `--cref` not passed (checked the
+  ld and lld cmake files); `-ffunction-sections -fdata-sections` (`arch/common/CMakeLists.txt:43`)
+  and `--gc-sections --build-id=none` (`cmake/linker/ld/linker_flags.cmake:5-8`); `CONFIG_LTO`
+  adds `-flto=auto`; `west build -t rom_report` writes `rom.json`
+  (`cmake/reports/CMakeLists.txt`); puncover target (`CMakeLists.txt:115-134`).
+- **Indirect references:** `SYS_INIT` (`init.h`, `.z_init_*` sections), `STRUCT_SECTION_ITERABLE`
+  (`sys/iterable_sections.h`, section `._<type>.static.<name>_`), `SHELL_CMD_REGISTER`,
+  `NET_MGMT_REGISTER_EVENT_HANDLER`, `DEVICE_DT_DEFINE` (iterables), `K_WORK_DEFINE` (plain struct
+  with the handler), `K_THREAD_DEFINE` (iterable), `IRQ_CONNECT` (`.intList`, gen_isr_tables.py).
+- **GCC and ld manuals:** `-fcallgraph-info` (Developer Options; in the 10.1 manual, not 9.5; VCG;
+  not under `-flto`); `--cref` ("for each symbol, a list of file names is given");
+  `--print-gc-sections`. GNU cflow 1.8 (2025-07-30); CodeQL call graph; Frama-C Callgraph.
+- **CRA (Official Journal text):** Art. 3(40), 3(41), 3(42); Art. 13(2), 13(3); Annex I Part II
+  (1), (2), (3); Annex VII 1(b), 2(b), 3. **Commission guidance C(2026) 5252, paragraph 218** in
+  full. Art. 14(2)(a) as checked on 27 September.
+- **Formats:** no evidence-file field in CSAF, CycloneDX or OpenVEX; CSAF `document.references`
+  (url + summary), CycloneDX vulnerability `properties`.
+- **Vendor advisories with build-gated reasoning:** Espressif GHSA-3pp8-42fh-3j3c
+  (`CONFIG_BT_AVRCP_ENABLED`), GHSA-g764-gwc3-75m5 (station-only not affected). Not used in the
+  text beyond the pattern.
+
+## 4.5, `csaf-vs-cyclonedx-vex-for-cra` (published)
+
+- **CSAF 2.0:** VEX profile 4.5 (product tree, notes, cve/ids, status, impact statement as flag or
+  impact threat, action statement); section 7.1 requirement numbers and titles 1–23; section 7.2
+  roles (publisher 1–4; provider + 5–7, one of 8–10, 11–14 or 15–17; trusted provider + 18–20;
+  lister 6, 21, 22; aggregator 1–6, 21–23); filename rule 5.1; DNS name
+  `csaf.data.security.<domain>` (requirement 10); hashes "e.g. SHA-512 or SHA-3", MD5/SHA-1 not;
+  mandatory `document` properties and enums. OASIS not-affected example
+  `2022-evd-uc-01-na-001.json` (impact threat, no flag). CSAF 2.1: CSD03, 11 September 2026,
+  public review to 29 September; adds `product_status.unknown`. BSI TR-03191 §3: committee drafts
+  must not be used.
+- **The artifact:** `vex-statement-csaf.json` passes the CSAF 2.0 JSON schema and every mandatory
+  and optional test of `@secvisogram/csaf-validator-lib` (run locally, 3 October 2026);
+  `vex-statement-cyclonedx.json` passes the CycloneDX 1.6 schema (jsonschema, with the SPDX and
+  JSF sub-schemas).
+- **CycloneDX:** bom-examples VEX README ("it is recommended to decouple the VEX from the BOM";
+  BOM-Link `urn:cdx:serialNumber/version#bom-ref`); 1.6 schema enums; `cyclonedx validate`
+  options; `convert` formats (no CSAF). cve-bin-tool `--vex-type csaf|cyclonedx|openvex`.
+- **Readers:** Trivy (OpenVEX, CycloneDX, CSAF; VEX repository since 0.54.0; experimental); grype
+  (OpenVEX, CSAF; CycloneDX open issue #2462); osv-scanner (none; issue #19); Dependency-Track
+  (CycloneDX VEX in/out; CSAF issue #2353, OpenVEX issue #7094); vexctl (OpenVEX). Red Hat
+  `csaf_vex` per CVE at security.access.redhat.com/data/csaf/v2/vex/; SUSE csaf-vex; Cisco VEX on
+  request; Siemens and Oracle `csaf_security_advisory` (Oracle with VEX flags); CISA trusted
+  provider. No big vendor found publishing CycloneDX VEX.
+- **BSI:** TR-03183-2 v2.1.0 (2025-08-20) §8.1.14 ("it is required not to include",
+  "recommended format ... is CSAF (including also VEX as a profile)"); TR-03183-3 v1.0.0 §3.1.5,
+  §4.2.8; TR-03191 v1.0.1 §4.2, §4.5 (48 hours), §4.6 (trusted provider role), §3; BSIG § 44(4);
+  CERT-Bund lister (`aggregator.category: lister`, 14 parties on 5 October 2026); ISO/IEC
+  20153:2025 (IEC webstore, 2025-02-21). No tender text naming CSAF was found: the article says so.
+- **EU and US:** CRA Annex I Part II (4), (5), (7), (8); no format words beyond the SBOM; Art.
+  13(24); ENISA EUVD press release of 13 May 2025 on CSAF; CISA CSAF repository and provider
+  metadata; 2026 Minimum Elements for an SBOM (29 July 2026, co-sealed by the BSI) naming VEX and
+  CSAF.
