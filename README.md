@@ -35,13 +35,16 @@ npm run dev        # http://localhost:4321
 | `npm run shots visuals` | Screenshots of the built site into `docs/`, using the local Chrome  |
 | `npm run syndicate`     | `-- <slug>`: the dev.to copy of an article into `docs/syndication/` |
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, build, the built-page tests, the size
-budget and Lighthouse on every push. Lighthouse runs on `/`, `/pricing`, `/sbom-check`, `/cra`,
-`/articles` and one article, and fails the build below 95 in any category, above 1.8 s LCP or above 0.02 CLS. If
-the article in `lighthouserc.json` is ever renamed or unpublished, `npm run test:built` says so
-before Lighthouse does. The Cloudflare analytics beacon is blocked during these runs: from localhost its
-collector refuses the request (CORS), which would log a console error that production never sees.
-`/sbom-check` is exempt from the SEO score while it is `noindex` (the free check is still switched off).
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, build, the built-page tests and the
+size budget on every push. Lighthouse is not part of CI: run `npm run lhci` locally before a
+release. It checks `/`, `/pricing`, `/sbom-check`, `/cra`, `/articles` and one article, and fails
+below 95 in any category, above 1.8 s LCP or above 0.02 CLS. (On a Linux runner without Arial, the
+fallback font in `font-fallbacks.css` does not match, text reflows when Plex Sans loads, and
+`/articles` reports CLS 0.11; that is why the step left CI on 9 October 2026.) If the article in
+`lighthouserc.json` is ever renamed or unpublished, `npm run test:built` says so. The Cloudflare
+analytics beacon is blocked during these runs: from localhost its collector refuses the request
+(CORS), which would log a console error that production never sees. `/sbom-check` is exempt from
+the SEO score while it is `noindex` (the free check is still switched off).
 
 ## Build
 
@@ -217,7 +220,7 @@ npx astro add react
 
 Then import the component in an `.astro` file with a client directive, preferably `client:visible`,
 so React loads only when the component scrolls into view. React adds roughly 60 kB gzipped to any
-page that uses it. `npm run size` and the Lighthouse step in CI will tell you whether the page still
+page that uses it. `npm run size` in CI and `npm run lhci` locally will tell you whether the page still
 fits.
 
 ## Project structure

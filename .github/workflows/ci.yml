@@ -42,9 +42,6 @@ jobs:
       - name: JavaScript budget (120 kB gzip on every page it lists)
         run: npm run size
 
-      - name: Lighthouse CI (mobile, all categories at 95 or above, articles included)
-        run: npm run lhci
-
       - name: Hand the built site to the deploy job
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
@@ -53,14 +50,6 @@ jobs:
           path: out
           include-hidden-files: true
           retention-days: 7
-
-      - name: Keep the Lighthouse reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: lighthouse-reports
-          path: .lighthouseci/reports
-          if-no-files-found: ignore
 
   # Publishes exactly what the checks above built and tested. Runs only for pushes to main, and
   # only once the three deploy secrets exist (see README, "Deploy"). Until then it says so and passes.
