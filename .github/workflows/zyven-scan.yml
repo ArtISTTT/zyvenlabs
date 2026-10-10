@@ -1,0 +1,52 @@
+name: Zyven Watch scan
+
+# Sends the site's SBOM to Zyven Watch whenever what ships can change: its dependencies, the
+# bundled tools or the deploy. Each scan is a released version named after the day and commit.
+# Needs the repository secret ZYVEN_API_KEY (an upload-scoped key) and the variable
+# ZYVEN_PRODUCT (the product id in Zyven Watch); without them the job says so and passes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - package-lock.json
+      - tools/**
+      - deploy/**
+      - .github/workflows/zyven-scan.yml
+  workflow_dispatch:
+
+concurrency:
+  group: zyven-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      ZYVEN_API_KEY: ${{ secrets.ZYVEN_API_KEY }}
+      ZYVEN_PRODUCT: ${{ vars.ZYVEN_PRODUCT }}
+    steps:
+      - name: Are the key and product set?
+        id: ready
+        run: |
+          if [ -n "$ZYVEN_API_KEY" ] && [ -n "$ZYVEN_PRODUCT" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            echo "version=$(date -u +%Y.%m.%d)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Scan skipped: set the secret ZYVEN_API_KEY and the variable ZYVEN_PRODUCT."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.ok == 'true'
+
+      - uses: zyvenlabs/zyven-scanner@v0
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          product: ${{ vars.ZYVEN_PRODUCT }}
+          version: ${{ steps.ready.outputs.version }}
+          released: true
+          api-url: https://app.zyvenlabs.com/api/v1
+          api-key: ${{ secrets.ZYVEN_API_KEY }}
