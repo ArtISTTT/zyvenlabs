@@ -86,3 +86,8 @@ http://zyvenlabs.com, http://www.zyvenlabs.com {
 https://zyvenlabs.com, https://www.zyvenlabs.com {
 	import site
 }
+
+# Other sites on this server drop their own config into /etc/caddy/sites/ (palm2palm.app does,
+# from the Palm2Palm repo's apps/landing/deploy/server/setup.sh). Keep this line, or the next run
+# of setup.sh here takes those sites offline.
+import /etc/caddy/sites/*.caddy
